@@ -7,11 +7,14 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
+# Parâmetro padrão realista: média de carro Flex na estrada (R$/km)
+# Base: ~11,8 km/L gasolina (R$ 6,15) ou ~8,3 km/L etanol (R$ 4,30)
+CUSTO_KM_FLEX = 0.52
+
 # CSS Mobile-First para visual de App Nativo
 st.markdown(
     """
     <style>
-    /* Reduz margens excessivas no topo e laterais para celular */
     .block-container {
         padding-top: 1.2rem !important;
         padding-bottom: 2.5rem !important;
@@ -19,12 +22,10 @@ st.markdown(
         padding-right: 0.9rem !important;
         max-width: 540px !important;
     }
-    /* Esconde botão da sidebar e menu padrão poluído */
     [data-testid="collapsedControl"] {display: none;}
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
 
-    /* Cards de métricas compactos lado a lado mesmo no celular */
     .kpi-row {
         display: flex;
         justify-content: space-between;
@@ -56,11 +57,6 @@ st.markdown(
         background-color: rgba(255, 75, 75, 0.12);
         color: #ff4b4b;
         margin-bottom: 4px;
-    }
-    .winner-tag {
-        font-size: 0.75rem;
-        font-weight: 700;
-        color: #09ab3b;
     }
     </style>
     """,
@@ -212,24 +208,25 @@ if "tempo_max" not in st.session_state:
 if "orcamento_max" not in st.session_state:
     st.session_state.orcamento_max = 300
 
-# Painel de filtros no topo (acessível com 1 toque no celular)
+# Painel de filtros enxuto no topo
 resumo_filtro = (
-    f"⚙️ Filtros & Carro • {st.session_state.pessoas} pess. • até"
+    f"⚙️ Ajustar Rolê • {st.session_state.pessoas} pess. • até"
     f" {st.session_state.tempo_max:.1f}h • R$ {st.session_state.orcamento_max}/pess"
 )
 with st.expander(resumo_filtro, expanded=False):
     c1, c2 = st.columns(2)
-    pessoas = c1.number_input("Pessoas", 1, 6, key="pessoas")
+    pessoas = c1.number_input("Quantas pessoas?", 1, 6, key="pessoas")
     tempo_max = c2.slider("Estrada máx. (h)", 1.0, 4.0, step=0.5, key="tempo_max")
 
     orcamento_max = st.slider(
         "Orçamento máx. por pessoa (R$)", 100, 500, step=25, key="orcamento_max"
     )
-    c3, c4 = st.columns(2)
-    consumo_km_l = c3.number_input("Consumo (km/L)", 5.0, 20.0, 11.0, 0.5)
-    preco_gasolina = c4.number_input("Combustível (R$/L)", 3.0, 9.0, 6.10, 0.10)
+    st.caption(
+        "⛽ Estimativa de combustível calculada automaticamente pela média de um"
+        " carro Flex na estrada."
+    )
 
-# Filtro rápido por Vibe em pílulas (sem abrir teclado no celular!)
+# Filtro rápido por Vibe em pílulas
 todas_vibes = sorted(list(set(d["vibe"] for d in DESTINOS)))
 vibe_selecionada = st.pills(
     "Qual a vibe de hoje?",
@@ -241,7 +238,7 @@ vibe_selecionada = st.pills(
 
 def calcular_custos(d):
     km_total = d["distancia_km"] * 2
-    combustivel = (km_total / consumo_km_l) * preco_gasolina
+    combustivel = km_total * CUSTO_KM_FLEX
     fixo_carro = combustivel + d["pedagio_ida_volta"] + d["estacionamento"]
     variavel_total = (d["alimentacao_pessoa"] + d["extra_pessoa"]) * pessoas
     total_geral = fixo_carro + variavel_total
@@ -270,8 +267,8 @@ tab1, tab2 = st.tabs(["🧭 Explorar Rolês", "⚔️ Batalha 1x1"])
 with tab1:
     if not resultados:
         st.warning(
-            "Nenhum rolê coube nesses filtros. Toque em **Filtros & Carro** lá"
-            " em cima para ajustar!"
+            "Nenhum rolê coube nesses filtros. Toque em **Ajustar Rolê** lá em"
+            " cima para ampliar!"
         )
     else:
         st.caption(f"Mostrando **{len(resultados)}** opções dentro do seu perfil:")
@@ -284,7 +281,6 @@ with tab1:
                     unsafe_allow_html=True,
                 )
 
-                # Linha de 3 KPIs que nunca quebra feio no mobile
                 st.markdown(
                     f"""
                     <div class="kpi-row">
@@ -308,10 +304,10 @@ with tab1:
                 with st.expander("🔍 Abrir Raio-X & Roteiro"):
                     st.markdown("**💰 Quanto vai cada coisa (ida e volta)**")
                     st.write(
-                        f"• Gasolina ({item['km_total']} km): **R$ {item['combustivel']:.2f}**\n"
-                        f"• Pedágios: **R$ {item['pedagio_ida_volta']:.2f}**\n"
-                        f"• Estacionamento: **R$ {item['estacionamento']:.2f}**\n"
-                        f"• Comida + Extras ({pessoas}x): **R$ {(item['alimentacao_pessoa'] + item['extra_pessoa']) * pessoas:.2f}**"
+                        f"• ⛽ Gasto aprox. com combustível ({item['km_total']} km • média Flex): **R$ {item['combustivel']:.2f}**\n"
+                        f"• 🛣️ Pedágios: **R$ {item['pedagio_ida_volta']:.2f}**\n"
+                        f"• 🅿️ Estacionamento: **R$ {item['estacionamento']:.2f}**\n"
+                        f"• 🍽️ Comida + Extras ({pessoas}x): **R$ {(item['alimentacao_pessoa'] + item['extra_pessoa']) * pessoas:.2f}**"
                     )
                     st.divider()
                     st.markdown("**⏱️ Roteiro Anti-Perrengue**")
@@ -331,7 +327,6 @@ with tab2:
     d2 = next(d for d in DESTINOS if d["nome"] == esc2)
     c1, c2 = calcular_custos(d1), calcular_custos(d2)
 
-    # Veredito automático no topo
     mais_barato = d1["nome"] if c1["por_pessoa"] < c2["por_pessoa"] else d2["nome"]
     mais_rapido = d1["nome"] if d1["tempo_horas"] < d2["tempo_horas"] else d2["nome"]
     st.info(
@@ -339,11 +334,28 @@ with tab2:
         f"⚡ **Mais perto:** {mais_rapido}"
     )
 
-    # Cards comparativos verticais amigáveis para mobile
     for titulo, val1, val2, melhor in [
-        ("💸 Custo por pessoa", f"R$ {c1['por_pessoa']:.0f}", f"R$ {c2['por_pessoa']:.0f}", 1 if c1["por_pessoa"] < c2["por_pessoa"] else 2),
-        ("⏱️ Tempo de estrada", f"{d1['tempo_horas']:.1f}h ({d1['distancia_km']} km)", f"{d2['tempo_horas']:.1f}h ({d2['distancia_km']} km)", 1 if d1["tempo_horas"] < d2["tempo_horas"] else 2),
-        ("🛣️ Gasolina + Pedágio", f"R$ {c1['combustivel'] + d1['pedagio_ida_volta']:.0f}", f"R$ {c2['combustivel'] + d2['pedagio_ida_volta']:.0f}", 1 if (c1["combustivel"] + d1["pedagio_ida_volta"]) < (c2["combustivel"] + d2["pedagio_ida_volta"]) else 2),
+        (
+            "💸 Custo por pessoa",
+            f"R$ {c1['por_pessoa']:.0f}",
+            f"R$ {c2['por_pessoa']:.0f}",
+            1 if c1["por_pessoa"] < c2["por_pessoa"] else 2,
+        ),
+        (
+            "⏱️ Tempo de estrada",
+            f"{d1['tempo_horas']:.1f}h ({d1['distancia_km']} km)",
+            f"{d2['tempo_horas']:.1f}h ({d2['distancia_km']} km)",
+            1 if d1["tempo_horas"] < d2["tempo_horas"] else 2,
+        ),
+        (
+            "⛽ Combustível aprox. (Flex) + Pedágio",
+            f"R$ {c1['combustivel'] + d1['pedagio_ida_volta']:.0f}",
+            f"R$ {c2['combustivel'] + d2['pedagio_ida_volta']:.0f}",
+            1
+            if (c1["combustivel"] + d1["pedagio_ida_volta"])
+            < (c2["combustivel"] + d2["pedagio_ida_volta"])
+            else 2,
+        ),
     ]:
         with st.container(border=True):
             st.caption(titulo)
