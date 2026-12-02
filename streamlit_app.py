@@ -16,8 +16,8 @@ st.markdown(
     """
     <style>
     .block-container {
-        padding-top: 1.2rem !important;
-        padding-bottom: 2.5rem !important;
+        padding-top: 1.1rem !important;
+        padding-bottom: 2.8rem !important;
         padding-left: 0.9rem !important;
         padding-right: 0.9rem !important;
         max-width: 540px !important;
@@ -57,12 +57,6 @@ st.markdown(
         background-color: rgba(255, 75, 75, 0.12);
         color: #ff4b4b;
         margin-bottom: 4px;
-    }
-    .section-card {
-        background-color: rgba(128, 128, 128, 0.06);
-        border-radius: 12px;
-        padding: 12px 14px;
-        margin-bottom: 10px;
     }
     </style>
     """,
@@ -293,6 +287,10 @@ if "destino_ativo" not in st.session_state:
     st.session_state.destino_ativo = None
 
 
+def voltar_inicio():
+    st.session_state.destino_ativo = None
+
+
 def calcular_custos(d, pessoas):
     km_total = d["distancia_km"] * 2
     combustivel = km_total * CUSTO_KM_FLEX
@@ -317,9 +315,22 @@ if st.session_state.destino_ativo is not None:
         None,
     )
     if destino:
-        if st.button("← Voltar para todos os rolês", use_container_width=True):
-            st.session_state.destino_ativo = None
-            st.rerun()
+        # Barra superior estilo App Mobile (Voltar + Home no título)
+        nav_col1, nav_col2 = st.columns([1.2, 1.8])
+        nav_col1.button(
+            "← Voltar",
+            key="btn_top_voltar",
+            on_click=voltar_inicio,
+            use_container_width=True,
+        )
+        nav_col2.button(
+            "🏠 QuickRolê! (Início)",
+            key="btn_top_home",
+            on_click=voltar_inicio,
+            use_container_width=True,
+        )
+
+        st.divider()
 
         custos = calcular_custos(destino, st.session_state.pessoas)
 
@@ -364,7 +375,7 @@ if st.session_state.destino_ativo is not None:
             use_container_width=True,
         )
 
-        # Mapa visual do local e pontos de apoio simulados no entorno
+        # Mapa visual do local e pontos de apoio
         st.markdown("### 🗺️ Mapa da Região & Apoio")
         df_mapa = pd.DataFrame([
             {"lat": destino["lat"], "lon": destino["lon"]},
@@ -420,6 +431,16 @@ if st.session_state.destino_ativo is not None:
                 f"R$ {custos['por_pessoa']:.2f}",
                 f"Total do grupo: R$ {custos['total_geral']:.2f}",
             )
+
+        # Rodapé de navegação para não precisar rolar até o topo no celular
+        st.divider()
+        st.button(
+            "← Voltar para a Página Inicial",
+            key="btn_bottom_voltar",
+            on_click=voltar_inicio,
+            type="primary",
+            use_container_width=True,
+        )
 
         st.stop()
 
@@ -559,3 +580,12 @@ with tab2:
             ca, cb = st.columns(2)
             ca.markdown(f"**{d1['nome']}**  \n{val1} {'✅' if melhor == 1 else ''}")
             cb.markdown(f"**{d2['nome']}**  \n{val2} {'✅' if melhor == 2 else ''}")
+
+    # Atalhos diretos para abrir qualquer um dos dois comparados
+    b_col1, b_col2 = st.columns(2)
+    if b_col1.button(f"Ver {d1['nome']} →", key="bat_btn_1", use_container_width=True):
+        st.session_state.destino_ativo = d1["nome"]
+        st.rerun()
+    if b_col2.button(f"Ver {d2['nome']} →", key="bat_btn_2", use_container_width=True):
+        st.session_state.destino_ativo = d2["nome"]
+        st.rerun()
