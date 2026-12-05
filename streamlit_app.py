@@ -1,5 +1,6 @@
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 
 st.set_page_config(
     page_title="QuickRolê!",
@@ -11,7 +12,7 @@ st.set_page_config(
 # Parâmetro padrão realista: média de carro Flex na estrada (R$/km)
 CUSTO_KM_FLEX = 0.52
 
-# CSS Mobile-First
+# CSS Mobile-First + Trava contra seleção/cópia casual de textos
 st.markdown(
     """
     <style>
@@ -25,6 +26,15 @@ st.markdown(
     [data-testid="collapsedControl"] {display: none;}
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
+
+    /* Trava de seleção de texto e toque longo (mobile/desktop) */
+    body, .stApp, .stMarkdown, p, h1, h2, h3, h4, li, span, div {
+        -webkit-user-select: none !important;
+        -moz-user-select: none !important;
+        -ms-user-select: none !important;
+        user-select: none !important;
+        -webkit-touch-callout: none !important;
+    }
 
     .kpi-row {
         display: flex;
@@ -61,6 +71,23 @@ st.markdown(
     </style>
     """,
     unsafe_allow_html=True,
+)
+
+# Bloqueio leve de botão direito e atalhos comuns de cópia (Ctrl+C / Cmd+C)
+components.html(
+    """
+    <script>
+    const parentDoc = window.parent.document;
+    parentDoc.addEventListener('contextmenu', event => event.preventDefault());
+    parentDoc.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C' || e.key === 'u' || e.key === 'U')) {
+            e.preventDefault();
+        }
+    });
+    </script>
+    """,
+    height=0,
+    width=0,
 )
 
 # Base completa de destinos
@@ -315,7 +342,6 @@ if st.session_state.destino_ativo is not None:
         None,
     )
     if destino:
-        # Barra superior estilo App Mobile (Voltar + Home no título)
         nav_col1, nav_col2 = st.columns([1.2, 1.8])
         nav_col1.button(
             "← Voltar",
@@ -341,7 +367,6 @@ if st.session_state.destino_ativo is not None:
             unsafe_allow_html=True,
         )
 
-        # KPIs principais no topo da página do rolê
         st.markdown(
             f"""
             <div class="kpi-row">
@@ -362,7 +387,6 @@ if st.session_state.destino_ativo is not None:
             unsafe_allow_html=True,
         )
 
-        # Botões de navegação rápida (Maps e Waze)
         col_m1, col_m2 = st.columns(2)
         col_m1.link_button(
             "🗺️ Abrir no Google Maps",
@@ -375,7 +399,6 @@ if st.session_state.destino_ativo is not None:
             use_container_width=True,
         )
 
-        # Mapa visual do local e pontos de apoio
         st.markdown("### 🗺️ Mapa da Região & Apoio")
         df_mapa = pd.DataFrame([
             {"lat": destino["lat"], "lon": destino["lon"]},
@@ -389,7 +412,6 @@ if st.session_state.destino_ativo is not None:
             " de São Paulo."
         )
 
-        # Abas internas da página do Rolê
         p_tab1, p_tab2, p_tab3 = st.tabs(
             ["🏪 Onde Ir & Apoio", "⏱️ Roteiro", "💰 Custos"]
         )
@@ -432,7 +454,6 @@ if st.session_state.destino_ativo is not None:
                 f"Total do grupo: R$ {custos['total_geral']:.2f}",
             )
 
-        # Rodapé de navegação para não precisar rolar até o topo no celular
         st.divider()
         st.button(
             "← Voltar para a Página Inicial",
@@ -581,7 +602,6 @@ with tab2:
             ca.markdown(f"**{d1['nome']}**  \n{val1} {'✅' if melhor == 1 else ''}")
             cb.markdown(f"**{d2['nome']}**  \n{val2} {'✅' if melhor == 2 else ''}")
 
-    # Atalhos diretos para abrir qualquer um dos dois comparados
     b_col1, b_col2 = st.columns(2)
     if b_col1.button(f"Ver {d1['nome']} →", key="bat_btn_1", use_container_width=True):
         st.session_state.destino_ativo = d1["nome"]
