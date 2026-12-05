@@ -20,11 +20,12 @@ ORIGEM_SP_LABEL = "São Paulo, SP"
 # Tempo da abertura em segundos
 DURACAO_ABERTURA = 5.0
 
-# Opcional: coloque o arquivo do logo no repo (ex: "logo_quickrole.png")
-LOGO_PATH = Path("logo_quickrole.png")
+# Opcional: coloque o arquivo do logo no repo (ex: "logo_quikrole.png" ou "logo_quickrole.png")
+LOGO_CANDIDATES = [Path("logo_quikrole.png"), Path("logo_quickrole.png")]
+LOGO_PATH = next((p for p in LOGO_CANDIDATES if p.exists()), LOGO_CANDIDATES[0])
 
 st.set_page_config(
-    page_title="Quick Role SP",
+    page_title="QUIKROLÊ SP",
     page_icon=str(LOGO_PATH) if LOGO_PATH.exists() else "🧭",
     layout="centered",
     initial_sidebar_state="collapsed",
@@ -54,12 +55,12 @@ if "mostrar_escolha_rota" not in st.session_state:
     st.session_state.mostrar_escolha_rota = False
 
 
-def obter_mini_logo_html(tamanho_px=26):
+def obter_mini_logo_html(tamanho_px=28):
     if LOGO_PATH.exists():
         b64 = base64.b64encode(LOGO_PATH.read_bytes()).decode("utf-8")
         mime = "image/png" if LOGO_PATH.suffix.lower() == ".png" else "image/jpeg"
         return (
-            f"<img src='data:{mime};base64,{b64}' alt='Quick Role SP' "
+            f"<img src='data:{mime};base64,{b64}' alt='QUIKROLÊ SP' "
             f"style='width:{tamanho_px}px; height:{tamanho_px}px; object-fit:cover; "
             f"border-radius:7px; vertical-align:middle; display:inline-block;' />"
         )
@@ -82,7 +83,7 @@ def render_splash_exclusiva():
         b64 = base64.b64encode(LOGO_PATH.read_bytes()).decode("utf-8")
         mime = "image/png" if LOGO_PATH.suffix.lower() == ".png" else "image/jpeg"
         logo_html = (
-            f"<img src='data:{mime};base64,{b64}' alt='Quick Role SP' "
+            f"<img src='data:{mime};base64,{b64}' alt='QUIKROLÊ SP' "
             "style='max-width: 220px; width: 68%; height: auto; border-radius: 18px;' />"
         )
     else:
@@ -167,7 +168,7 @@ def render_splash_exclusiva():
     </style>
     <div class="qr-splash-screen">
         <div class="qr-logo-anim">__LOGO_HTML__</div>
-        <div class="qr-brand-title">QUICK ROLE <span>SP</span></div>
+        <div class="qr-brand-title">QUIKROLÊ <span>SP</span></div>
         <div class="qr-brand-sub">Bate-volta saindo de SP • Sem perrengue</div>
     </div>
     """
@@ -352,8 +353,8 @@ components.html(
     """
     <script>
     const parentDoc = window.parent.document;
-    if (!parentDoc.dataset.quickroleGuardsAttached) {
-        parentDoc.dataset.quickroleGuardsAttached = 'true';
+    if (!parentDoc.dataset.quikroleGuardsAttached) {
+        parentDoc.dataset.quikroleGuardsAttached = 'true';
         parentDoc.addEventListener('contextmenu', event => event.preventDefault());
         parentDoc.addEventListener('keydown', function(e) {
             if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C' || e.key === 'u' || e.key === 'U')) {
@@ -1102,7 +1103,7 @@ if st.session_state.destino_ativo is not None:
             use_container_width=True,
         )
         nav_col2.button(
-            "Início • Quick Role SP",
+            "Início • QUIKROLÊ SP",
             key="btn_top_home",
             on_click=voltar_inicio,
             use_container_width=True,
@@ -1216,7 +1217,7 @@ if st.session_state.destino_ativo is not None:
 st.markdown(
     f"<div class='brand-header'>"
     f"{obter_mini_logo_html(30)}"
-    f"<h2 class='brand-header-title'>QUICK ROLE <span>SP</span></h2>"
+    f"<h2 class='brand-header-title'>QUIKROLÊ <span>SP</span></h2>"
     f"</div>",
     unsafe_allow_html=True,
 )
