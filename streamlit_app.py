@@ -43,32 +43,57 @@ st.markdown(
     }}
 
     /* --- PÍLULAS (st.pills) em Azul Escuro --- */
-    [data-testid="stPills"] button,
-    [data-testid="stPills"] [role="button"] {{
+    .stPills button,
+    [data-testid="stPills"] button {{
         border: 1.5px solid {AZUL_ESCURO} !important;
         border-radius: 999px !important;
-        font-weight: 600 !important;
-    }}
-    [data-testid="stPills"] button[aria-pressed="false"],
-    [data-testid="stPills"] [role="button"][aria-pressed="false"] {{
         background-color: {BRANCO} !important;
         color: {AZUL_ESCURO} !important;
+        font-weight: 600 !important;
     }}
+    .stPills button:hover,
+    [data-testid="stPills"] button:hover,
+    .stPills button:focus,
+    [data-testid="stPills"] button:focus {{
+        border-color: {AZUL_ESCURO} !important;
+    }}
+    .stPills button[aria-pressed="true"],
     [data-testid="stPills"] button[aria-pressed="true"],
-    [data-testid="stPills"] [role="button"][aria-pressed="true"],
-    [data-testid="stPills"] [data-testid="stBaseButton-pillsActive"] {{
+    .stPills button[aria-checked="true"],
+    [data-testid="stPills"] button[aria-checked="true"],
+    [data-testid="stBaseButton-pillsActive"] {{
         background-color: {AZUL_ESCURO} !important;
         border-color: {AZUL_ESCURO} !important;
         color: {BRANCO} !important;
     }}
+    .stPills button[aria-pressed="true"] *,
+    [data-testid="stPills"] button[aria-pressed="true"] *,
+    .stPills button[aria-checked="true"] *,
+    [data-testid="stPills"] button[aria-checked="true"] *,
+    [data-testid="stBaseButton-pillsActive"] * {{
+        color: {BRANCO} !important;
+    }}
 
     /* --- ABAS (st.tabs) em Azul Escuro --- */
-    button[data-baseweb="tab"][aria-selected="true"] {{
+    .stTabs [data-baseweb="tab"],
+    [data-testid="stTabs"] button[role="tab"] {{
+        color: {CINZA_TEXTO} !important;
+    }}
+    .stTabs [data-baseweb="tab"][aria-selected="true"],
+    [data-testid="stTabs"] button[role="tab"][aria-selected="true"],
+    .stTabs [data-baseweb="tab"][aria-selected="true"] *,
+    [data-testid="stTabs"] button[role="tab"][aria-selected="true"] * {{
         color: {AZUL_ESCURO} !important;
         font-weight: 700 !important;
     }}
-    div[data-baseweb="tab-highlight"] {{
+    .stTabs [data-baseweb="tab-highlight"],
+    [data-testid="stTabs"] [data-baseweb="tab-highlight"],
+    [data-baseweb="tab-highlight"] {{
         background-color: {AZUL_ESCURO} !important;
+    }}
+    .stTabs [data-baseweb="tab-border"],
+    [data-testid="stTabs"] [data-baseweb="tab-border"] {{
+        background-color: rgba(0, 47, 108, 0.12) !important;
     }}
 
     /* Badge de Vibe em Azul Água com fonte branca */
@@ -154,61 +179,20 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Injeção no documento principal para pílulas/abas em Azul Escuro + trava de cópia
+# Bloqueio leve de botão direito e atalhos comuns de cópia
 components.html(
-    f"""
+    """
     <script>
     const parentDoc = window.parent.document;
-
-    if (!parentDoc.getElementById('quickrole-theme-override')) {{
-        const styleEl = parentDoc.createElement('style');
-        styleEl.id = 'quickrole-theme-override';
-        styleEl.innerHTML = `
-            [data-testid="stPills"] button,
-            [data-testid="stPills"] [role="button"] {{
-                border: 1.5px solid {AZUL_ESCURO} !important;
-                border-radius: 999px !important;
-                font-weight: 600 !important;
-            }}
-            [data-testid="stPills"] button[aria-pressed="false"],
-            [data-testid="stPills"] [role="button"][aria-pressed="false"] {{
-                background-color: {BRANCO} !important;
-                color: {AZUL_ESCURO} !important;
-            }}
-            [data-testid="stPills"] button[aria-pressed="true"],
-            [data-testid="stPills"] [role="button"][aria-pressed="true"],
-            [data-testid="stPills"] [data-testid="stBaseButton-pillsActive"] {{
-                background-color: {AZUL_ESCURO} !important;
-                border-color: {AZUL_ESCURO} !important;
-                color: {BRANCO} !important;
-            }}
-            [data-testid="stPills"] button[aria-pressed="true"] *,
-            [data-testid="stPills"] [role="button"][aria-pressed="true"] *,
-            [data-testid="stPills"] [data-testid="stBaseButton-pillsActive"] * {{
-                color: {BRANCO} !important;
-            }}
-            button[data-baseweb="tab"][aria-selected="true"],
-            button[data-baseweb="tab"][aria-selected="true"] * {{
-                color: {AZUL_ESCURO} !important;
-                font-weight: 700 !important;
-            }}
-            div[data-baseweb="tab-highlight"],
-            [data-testid="stTabHighlight"] {{
-                background-color: {AZUL_ESCURO} !important;
-            }}
-        `;
-        parentDoc.head.appendChild(styleEl);
-    }}
-
-    if (!parentDoc.dataset.quickroleGuardsAttached) {{
+    if (!parentDoc.dataset.quickroleGuardsAttached) {
         parentDoc.dataset.quickroleGuardsAttached = 'true';
         parentDoc.addEventListener('contextmenu', event => event.preventDefault());
-        parentDoc.addEventListener('keydown', function(e) {{
-            if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C' || e.key === 'u' || e.key === 'U')) {{
+        parentDoc.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C' || e.key === 'u' || e.key === 'U')) {
                 e.preventDefault();
-            }}
-        }});
-    }}
+            }
+        });
+    }
     </script>
     """,
     height=0,
@@ -515,7 +499,7 @@ if st.session_state.destino_ativo is not None:
         ])
         st.map(df_mapa, zoom=13, use_container_width=True)
         st.caption(
-            f"Distância total ida e volta: **{custos['km_total']} km** saindo de São Paulo."
+            f"Distância total ida e volta: **{custos['km_total']} km** a partir de São Paulo."
         )
 
         p_tab1, p_tab2, p_tab3 = st.tabs(
@@ -531,7 +515,7 @@ if st.session_state.destino_ativo is not None:
             for m in destino["mercados"]:
                 st.write(f"• {m}")
 
-            st.markdown("#### ⛽ Postos de Gasolina")
+            st.markdown("#### ⛽ Postos de Combustível")
             for p in destino["postos"]:
                 st.write(f"• {p}")
 
@@ -548,7 +532,7 @@ if st.session_state.destino_ativo is not None:
                 f"#### 💸 Estimativa para {st.session_state.pessoas} pessoa(s)"
             )
             st.write(
-                f"• ⛽ Gasolina aprox. ({custos['km_total']} km • média Flex): **R$ {custos['combustivel']:.2f}**\n"
+                f"• ⛽ Combustível aprox. ({custos['km_total']} km • média Flex): **R$ {custos['combustivel']:.2f}**\n"
                 f"• 🛣️ Pedágios (ida e volta): **R$ {destino['pedagio_ida_volta']:.2f}**\n"
                 f"• 🅿️ Estacionamento: **R$ {destino['estacionamento']:.2f}**\n"
                 f"• 🍽️ Alimentação + Extras ({st.session_state.pessoas}x): **R$ {(destino['alimentacao_pessoa'] + destino['extra_pessoa']) * st.session_state.pessoas:.2f}**"
@@ -624,7 +608,7 @@ with tab1:
             "Nenhum rolê coube nesses filtros. Toque em **Ajustar Rolê** lá em cima para ampliar!"
         )
     else:
-        st.caption(f"Mostrando **{len(resultados)}** opções dentro do seu perfil:")
+        st.caption(f"A mostrar **{len(resultados)}** opções dentro do seu perfil:")
         for item in resultados:
             with st.container(border=True):
                 st.markdown(
@@ -676,7 +660,7 @@ with tab2:
     mais_barato = d1["nome"] if c1["por_pessoa"] < c2["por_pessoa"] else d2["nome"]
     mais_rapido = d1["nome"] if d1["tempo_horas"] < d2["tempo_horas"] else d2["nome"]
     st.info(
-        f"🏆 **Mais econômico:** {mais_barato}  \n"
+        f"🏆 **Mais económico:** {mais_barato}  \n"
         f"⚡ **Mais perto:** {mais_rapido}"
     )
 
@@ -694,7 +678,7 @@ with tab2:
             1 if d1["tempo_horas"] < d2["tempo_horas"] else 2,
         ),
         (
-            "⛽ Gasolina aprox. (Flex) + Pedágio",
+            "⛽ Combustível aprox. (Flex) + Pedágio",
             f"R$ {c1['combustivel'] + d1['pedagio_ida_volta']:.0f}",
             f"R$ {c2['combustivel'] + d2['pedagio_ida_volta']:.0f}",
             1
