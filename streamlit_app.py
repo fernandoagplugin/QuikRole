@@ -1,4 +1,5 @@
 import base64
+import time
 from pathlib import Path
 import pandas as pd
 import streamlit as st
@@ -18,7 +19,7 @@ OURO_ESTRADA = "#F59E0B"
 BRANCO = "#FFFFFF"
 CINZA_TEXTO = "rgba(0, 0, 0, 0.78)"
 
-# Opcional: coloque o arquivo do logo no repo (ex: "logo_quickrole.png" ou "assets/logo.png")
+# Opcional: coloque o arquivo do logo no repo (ex: "logo_quickrole.png")
 LOGO_PATH = Path("logo_quickrole.png")
 
 # Parâmetro padrão realista: média de carro Flex na estrada (R$/km)
@@ -37,20 +38,18 @@ if "abertura_vista" not in st.session_state:
     st.session_state.abertura_vista = False
 
 
-def render_splash_animada():
+def render_splash_exclusiva():
     logo_html = ""
     if LOGO_PATH.exists():
         b64 = base64.b64encode(LOGO_PATH.read_bytes()).decode("utf-8")
         mime = "image/png" if LOGO_PATH.suffix.lower() == ".png" else "image/jpeg"
         logo_html = (
             f"<img src='data:{mime};base64,{b64}' alt='QuickRolê!' "
-            "style='max-width: 220px; width: 65%; height: auto; border-radius: 16px; "
-            "box-shadow: 0 12px 30px rgba(0, 47, 108, 0.16);' />"
+            "style='max-width: 240px; width: 68%; height: auto; border-radius: 18px;' />"
         )
     else:
-        # Emblema vetorial provisório seguindo o conceito do logo (pino + rota em movimento)
         logo_html = f"""
-        <svg width="118" height="118" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg width="130" height="130" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="60" cy="60" r="54" fill="#EFF8FF" stroke="{AZUL_AGUA}" stroke-width="2.5" stroke-dasharray="6 6"/>
             <path d="M60 18C41.2223 18 26 33.2223 26 52C26 75.5 60 102 60 102C60 102 94 75.5 94 52C94 33.2223 78.7777 18 60 18Z" fill="{AZUL_ESCURO}"/>
             <circle cx="60" cy="51" r="14" fill="{AZUL_AGUA}"/>
@@ -59,83 +58,97 @@ def render_splash_animada():
         </svg>
         """
 
-    components.html(
+    st.markdown(
         f"""
         <style>
-        @keyframes qrSplashFade {{
-            0% {{ opacity: 1; transform: scale(1); pointer-events: auto; }}
-            78% {{ opacity: 1; transform: scale(1); pointer-events: auto; }}
-            100% {{ opacity: 0; transform: scale(1.04); pointer-events: none; visibility: hidden; }}
+        [data-testid="collapsedControl"], #MainMenu, footer, header {{display: none !important;}}
+        .block-container {{
+            padding: 0 !important;
+            max-width: 100% !important;
         }}
         @keyframes qrLogoPop {{
-            0% {{ opacity: 0; transform: translateY(18px) scale(0.88); }}
-            45% {{ opacity: 1; transform: translateY(0px) scale(1.03); }}
-            70% {{ transform: translateY(0px) scale(1); }}
-            100% {{ opacity: 1; transform: translateY(-4px) scale(1); }}
+            0% {{ opacity: 0; transform: translateY(22px) scale(0.85); }}
+            55% {{ opacity: 1; transform: translateY(0px) scale(1.04); }}
+            100% {{ opacity: 1; transform: translateY(0px) scale(1); }}
         }}
         @keyframes qrTextSlide {{
-            0% {{ opacity: 0; transform: translateY(10px); }}
-            35% {{ opacity: 0; transform: translateY(10px); }}
-            70% {{ opacity: 1; transform: translateY(0px); }}
+            0% {{ opacity: 0; transform: translateY(12px); }}
+            40% {{ opacity: 0; transform: translateY(12px); }}
             100% {{ opacity: 1; transform: translateY(0px); }}
         }}
-        .qr-splash-overlay {{
-            position: fixed;
-            inset: 0;
-            z-index: 999999;
+        @keyframes qrRoadBar {{
+            0% {{ width: 0%; }}
+            100% {{ width: 100%; }}
+        }}
+        .qr-splash-screen {{
+            min-height: 92vh;
+            width: 100%;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(165deg, #FFFFFF 0%, #F0F9FF 65%, #E0F2FE 100%);
-            font-family: system-ui, -apple-system, sans-serif;
-            animation: qrSplashFade 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            text-align: center;
+            background: radial-gradient(circle at center, #FFFFFF 0%, #F0F9FF 75%, #E0F2FE 100%);
+            padding: 24px;
+            box-sizing: border-box;
         }}
         .qr-logo-anim {{
-            animation: qrLogoPop 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: qrLogoPop 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
             display: flex;
-            align-items: center;
             justify-content: center;
+            align-items: center;
         }}
         .qr-brand-title {{
-            margin-top: 14px;
-            font-size: 1.75rem;
+            margin-top: 16px;
+            font-size: 2rem;
             font-weight: 800;
             letter-spacing: -0.02em;
             color: {AZUL_ESCURO};
-            animation: qrTextSlide 1.4s ease forwards;
+            animation: qrTextSlide 1.15s ease forwards;
         }}
         .qr-brand-title span {{
-            color: {AZUL_AGUA};
+            color: {OURO_ESTRADA};
         }}
         .qr-brand-sub {{
             margin-top: 4px;
-            font-size: 0.88rem;
+            font-size: 0.95rem;
             font-weight: 600;
             color: #475569;
-            animation: qrTextSlide 1.55s ease forwards;
+            animation: qrTextSlide 1.3s ease forwards;
+        }}
+        .qr-progress-wrap {{
+            width: 160px;
+            height: 4px;
+            background: rgba(0, 47, 108, 0.12);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 22px;
+        }}
+        .qr-progress-fill {{
+            height: 100%;
+            background: linear-gradient(90deg, {AZUL_ESCURO}, {AZUL_AGUA}, {OURO_ESTRADA});
+            animation: qrRoadBar 1.8s ease-out forwards;
         }}
         </style>
-        <div id="qr-splash" class="qr-splash-overlay" onclick="this.style.display='none'">
+        <div class="qr-splash-screen">
             <div class="qr-logo-anim">{logo_html}</div>
             <div class="qr-brand-title">QUICK<span>ROLÊ!</span></div>
             <div class="qr-brand-sub">Bate-Volta sem Perrengue</div>
+            <div class="qr-progress-wrap"><div class="qr-progress-fill"></div></div>
         </div>
-        <script>
-        setTimeout(() => {{
-            const el = document.getElementById('qr-splash');
-            if (el) el.style.display = 'none';
-        }}, 1900);
-        </script>
         """,
-        height=320,
-        width=540,
+        unsafe_allow_html=True,
     )
 
 
+# ==============================================================================
+# TELA DE ABERTURA EXCLUSIVA (NADA ABAIXO É RENDERIZADO ENQUANTO ELA RODA)
+# ==============================================================================
 if not st.session_state.abertura_vista:
-    render_splash_animada()
+    render_splash_exclusiva()
+    time.sleep(1.9)
     st.session_state.abertura_vista = True
+    st.rerun()
 
 # CSS Mobile-First + Cores do Logo + Trava contra seleção/cópia casual
 st.markdown(
@@ -225,533 +238,3 @@ st.markdown(
         font-size: 0.8rem;
     }}
     [data-testid="stMetricValue"] {{
-        color: {AZUL_ESCURO};
-    }}
-
-    .winner-tag {{
-        font-size: 0.9rem;
-        font-weight: 700;
-        color: {AZUL_AGUA};
-    }}
-
-    [data-testid="stAlert"] {{
-        background-color: rgba(27, 189, 243, 0.05);
-        border-color: {AZUL_AGUA};
-        color: {CINZA_TEXTO};
-    }}
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
-# Bloqueio leve de botão direito e atalhos comuns de cópia
-components.html(
-    """
-    <script>
-    const parentDoc = window.parent.document;
-    if (!parentDoc.dataset.quickroleGuardsAttached) {
-        parentDoc.dataset.quickroleGuardsAttached = 'true';
-        parentDoc.addEventListener('contextmenu', event => event.preventDefault());
-        parentDoc.addEventListener('keydown', function(e) {
-            if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C' || e.key === 'u' || e.key === 'U')) {
-                e.preventDefault();
-            }
-        });
-    }
-    </script>
-    """,
-    height=0,
-    width=0,
-)
-
-# Base completa de destinos
-DESTINOS = [
-    {
-        "nome": "Praia de Paúba",
-        "regiao": "Litoral Norte • São Sebastião",
-        "vibe": "Praia & Mar",
-        "distancia_km": 175,
-        "tempo_horas": 2.6,
-        "pedagio_ida_volta": 34.40,
-        "estacionamento": 40.00,
-        "alimentacao_pessoa": 85.00,
-        "extra_pessoa": 30.00,
-        "rodovia": "Ayrton Senna + Tamoios + Rio-Santos",
-        "lat": -23.7964,
-        "lon": -45.5542,
-        "maps_query": "Praia+de+Pauba+Sao+Sebastiao",
-        "alerta": "Trecho de serra e pista simples na Rio-Santos; saia antes das 6h30.",
-        "dica_ouro": "Vagas na rua acabam cedo; estacione perto do canto esquerdo e caminhe até Maresias pela trilha rápida.",
-        "plano_b": "Almoço caiçara coberto no centrinho de Maresias (5 min).",
-        "restaurantes": [
-            "Restaurante Terral (PF caiçara e peixe fresco)",
-            "Bar do Meio / quiosques locais na areia",
-            "Badauê Maresias (5 min de carro, opção mais sofisticada)",
-        ],
-        "mercados": [
-            "Mercadinho Paúba (básico para água, gelo e snacks na entrada)",
-            "Supermercado Krill em Maresias (3 km, estrutura completa)",
-        ],
-        "postos": [
-            "Postos na Rod. Tamoios (antes da descida da serra)",
-            "Posto BR na entrada de Maresias (3 km antes de Paúba)",
-        ],
-        "roteiro": [
-            "06h15 • Saída de SP (Tamoios livre)",
-            "08h50 • Chegada em Paúba + café local",
-            "09h30 • Praia tranquila e mar calmo",
-            "13h00 • Almoço PF caiçara pé na areia",
-            "16h00 • Retorno antes do pico da serra",
-        ],
-    },
-    {
-        "nome": "Praia do Guaiúba",
-        "regiao": "Litoral Sul • Guarujá",
-        "vibe": "Praia & Mar",
-        "distancia_km": 95,
-        "tempo_horas": 1.6,
-        "pedagio_ida_volta": 73.60,
-        "estacionamento": 35.00,
-        "alimentacao_pessoa": 75.00,
-        "extra_pessoa": 25.00,
-        "rodovia": "Imigrantes + Piaçaguera",
-        "lat": -24.0161,
-        "lon": -46.2917,
-        "maps_query": "Praia+do+Guaiuba+Guaruja",
-        "alerta": "Pedágio alto na Imigrantes, mas acesso rápido sem cruzar a ilha.",
-        "dica_ouro": "Enseada fechada com poucas ondas; evite chegar após 9h30 em dias de sol.",
-        "plano_b": "Aquário Acqua Mundo ou restaurantes cobertos na Enseada.",
-        "restaurantes": [
-            "Quiosques da orla do Guaiúba (porções e peixe frito)",
-            "Restaurante Tahiti (próximo ao acesso da praia)",
-            "Avelino's (clássico de frutos do mar na região)",
-        ],
-        "mercados": [
-            "Mercadinho do Bairro no acesso ao Guaiúba",
-            "Supermercado Pão de Açúcar / Extra no centro do Guarujá (10 min)",
-        ],
-        "postos": [
-            "Posto Ipiranga na Av. Santos Dumont (antes do acesso ao bairro)",
-            "Postos na Rod. Cônego Domênico Rangoni",
-        ],
-        "roteiro": [
-            "07h00 • Saída de SP pela Imigrantes",
-            "08h35 • Chegada no Guaiúba",
-            "12h30 • Almoço nos quiosques da orla",
-            "15h30 • Caminhada até o mirante",
-            "16h30 • Retorno antes do fluxo da serra",
-        ],
-    },
-    {
-        "nome": "Santo Antônio do Pinhal",
-        "regiao": "Serra da Mantiqueira",
-        "vibe": "Serra & Frio",
-        "distancia_km": 170,
-        "tempo_horas": 2.5,
-        "pedagio_ida_volta": 38.00,
-        "estacionamento": 20.00,
-        "alimentacao_pessoa": 110.00,
-        "extra_pessoa": 35.00,
-        "rodovia": "Ayrton Senna + Carvalho Pinto + SP-046",
-        "lat": -22.8256,
-        "lon": -45.6625,
-        "maps_query": "Santo+Antonio+do+Pinhal+SP",
-        "alerta": "Subida de serra sinuosa no trecho final; atenção à neblina à tarde.",
-        "dica_ouro": "Mais vazia e barata que Campos do Jordão a poucos km de distância.",
-        "plano_b": "Roteiro de trutas, fondues e cervejarias cobertas.",
-        "restaurantes": [
-            "Restaurante Arco-Íris (especializado em trutas com vista)",
-            "Donna Pinha (gastronomia da serra no centrinho)",
-            "Bistrô Seu Benedito (aconchegante e bem avaliado)",
-        ],
-        "mercados": [
-            "Supermercado Pinhalense (no centro, bom para vinhos e queijos)",
-            "Empórios locais na Av. Ministro Nelson Hungria",
-        ],
-        "postos": [
-            "Posto Shell no trevo de acesso ao centro de Santo Antônio",
-            "Postos na Carvalho Pinto antes de pegar a SP-046",
-        ],
-        "roteiro": [
-            "07h30 • Saída de SP pela Ayrton Senna",
-            "10h00 • Vista panorâmica no Pico Agudo",
-            "12h30 • Almoço de truta na cidade",
-            "14h30 • Jardim dos Pinhais Ecco Parque",
-            "17h00 • Café colonial e retorno",
-        ],
-    },
-    {
-        "nome": "São Roque (Roteiro do Vinho)",
-        "regiao": "Interior • 68 km de SP",
-        "vibe": "Gastronomia",
-        "distancia_km": 68,
-        "tempo_horas": 1.2,
-        "pedagio_ida_volta": 24.80,
-        "estacionamento": 15.00,
-        "alimentacao_pessoa": 120.00,
-        "extra_pessoa": 40.00,
-        "rodovia": "Castello Branco ou Raposo Tavares",
-        "lat": -23.5683,
-        "lon": -47.1206,
-        "maps_query": "Estrada+do+Vinho+Sao+Roque",
-        "alerta": "Trânsito lento na Estrada do Vinho entre 12h e 15h.",
-        "dica_ouro": "Deguste nas vinícolas menores de manhã e almoce após as 14h.",
-        "plano_b": "100% aproveitável com chuva (vinícolas e restaurantes).",
-        "restaurantes": [
-            "Quinta do Olivardo (culinária portuguesa e bolinho de bacalhau)",
-            "Vila Don Patto (complexo com restaurante português e italiano)",
-            "Cantina Tia Lina (massas artesanais e alcachofra)",
-        ],
-        "mercados": [
-            "Lojas de fábrica e empórios ao longo da Estrada do Vinho",
-            "Supermercado São Roque (no centro, 5 min da entrada do roteiro)",
-        ],
-        "postos": [
-            "Posto Graal na Rod. Castello Branco (km 56)",
-            "Posto Ipiranga na Av. Bandeirantes (acesso à Estrada do Vinho)",
-        ],
-        "roteiro": [
-            "08h30 • Saída de SP pela Castello",
-            "09h45 • Degustação na primeira vinícola",
-            "12h00 • Passeio na Fazenda Angolana",
-            "14h00 • Almoço na Estrada do Vinho",
-            "16h30 • Compras e volta para SP",
-        ],
-    },
-    {
-        "nome": "Paranapiacaba",
-        "regiao": "ABC • Serra do Mar",
-        "vibe": "Trilha & Cultura",
-        "distancia_km": 60,
-        "tempo_horas": 1.2,
-        "pedagio_ida_volta": 0.00,
-        "estacionamento": 25.00,
-        "alimentacao_pessoa": 65.00,
-        "extra_pessoa": 40.00,
-        "rodovia": "Anchieta + Índio Tibiriçá",
-        "lat": -23.7775,
-        "lon": -46.3008,
-        "maps_query": "Paranapiacaba+Santo+Andre",
-        "alerta": "Neblina densa após 14h; leve corta-vento mesmo no verão.",
-        "dica_ouro": "Zero pedágio! Trilhas na mata exigem monitor local na entrada.",
-        "plano_b": "Museu Castelo, Clube Lyra-Serrano e cafés históricos.",
-        "restaurantes": [
-            "Bar da Zilda (comida caseira tradicional na parte baixa)",
-            "Estação Cavina (ambiente histórico e pratos típicos)",
-            "Cafés com doces de cambuci na rua principal",
-        ],
-        "mercados": [
-            "Mercearias pequenas na vila (leve dinheiro/Pix, sinal oscila)",
-            "Mercados maiores apenas em Rio Grande da Serra (15 min antes)",
-        ],
-        "postos": [
-            "Não há posto dentro da vila — abasteça na Rod. Índio Tibiriçá ou em Rio Grande da Serra"
-        ],
-        "roteiro": [
-            "08h00 • Saída de SP",
-            "09h15 • Café da manhã na vila inglesa",
-            "10h00 • Trilha guiada ou tour ferroviário",
-            "13h00 • Almoço caseiro na vila",
-            "15h30 • Fotos na passarela e retorno",
-        ],
-    },
-]
-
-
-def voltar_inicio():
-    st.session_state.destino_ativo = None
-
-
-def calcular_custos(d, pessoas):
-    km_total = d["distancia_km"] * 2
-    combustivel = km_total * CUSTO_KM_FLEX
-    fixo_carro = combustivel + d["pedagio_ida_volta"] + d["estacionamento"]
-    variavel_total = (d["alimentacao_pessoa"] + d["extra_pessoa"]) * pessoas
-    total_geral = fixo_carro + variavel_total
-    por_pessoa = total_geral / pessoas
-    return {
-        "km_total": km_total,
-        "combustivel": combustivel,
-        "total_geral": total_geral,
-        "por_pessoa": por_pessoa,
-    }
-
-
-# ==============================================================================
-# VISÃO 2: PÁGINA COMPLETA DO ROLÊ SELECIONADO
-# ==============================================================================
-if st.session_state.destino_ativo is not None:
-    destino = next(
-        (d for d in DESTINOS if d["nome"] == st.session_state.destino_ativo),
-        None,
-    )
-    if destino:
-        nav_col1, nav_col2 = st.columns([1.2, 1.8])
-        nav_col1.button(
-            "← Voltar",
-            key="btn_top_voltar",
-            on_click=voltar_inicio,
-            use_container_width=True,
-        )
-        nav_col2.button(
-            "🏠 QuickRolê! (Início)",
-            key="btn_top_home",
-            on_click=voltar_inicio,
-            use_container_width=True,
-        )
-
-        st.divider()
-
-        custos = calcular_custos(destino, st.session_state.pessoas)
-        regiao_texto = destino["regiao"]
-        rodovia_texto = destino["rodovia"]
-
-        st.markdown(
-            f"<span class='badge-vibe'>{destino['vibe']}</span>"
-            f"<h2 style='margin:0; color:{AZUL_ESCURO};'>{destino['nome']}</h2>"
-            f"<p style='margin:0 0 12px 0; font-size:0.95rem; opacity:0.9;'>📍 {regiao_texto} • Via {rodovia_texto}</p>",
-            unsafe_allow_html=True,
-        )
-
-        st.markdown(
-            f"""
-            <div class="kpi-row">
-                <div class="kpi-box">
-                    <div class="kpi-label">⏱️ Estrada (ida)</div>
-                    <div class="kpi-value">{destino['tempo_horas']:.1f}h ({destino['distancia_km']}km)</div>
-                </div>
-                <div class="kpi-box">
-                    <div class="kpi-label">💸 Por pessoa</div>
-                    <div class="kpi-value">R$ {custos['por_pessoa']:.0f}</div>
-                </div>
-                <div class="kpi-box">
-                    <div class="kpi-label">👥 Grupo ({st.session_state.pessoas}x)</div>
-                    <div class="kpi-value">R$ {custos['total_geral']:.0f}</div>
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-        col_m1, col_m2 = st.columns(2)
-        col_m1.link_button(
-            "🗺️ Abrir no Google Maps",
-            f"https://www.google.com/maps/search/?api=1&query={destino['maps_query']}",
-            use_container_width=True,
-        )
-        col_m2.link_button(
-            "🚙 Ir com Waze",
-            f"https://waze.com/ul?q={destino['maps_query']}&navigate=yes",
-            use_container_width=True,
-        )
-
-        st.markdown(f"### 🗺️ Mapa da Região de {destino['nome']}")
-        df_mapa = pd.DataFrame([
-            {"lat": destino["lat"], "lon": destino["lon"]},
-            {"lat": destino["lat"] + 0.004, "lon": destino["lon"] + 0.003},
-            {"lat": destino["lat"] - 0.003, "lon": destino["lon"] + 0.004},
-            {"lat": destino["lat"] + 0.002, "lon": destino["lon"] - 0.004},
-        ])
-        st.map(df_mapa, zoom=13, use_container_width=True)
-        st.caption(
-            f"Distância total ida e volta: **{custos['km_total']} km** saindo de São Paulo."
-        )
-
-        p_tab1, p_tab2, p_tab3 = st.tabs(
-            ["🏪 Onde Ir & Apoio", "⏱️ Roteiro", "💰 Custos"]
-        )
-
-        with p_tab1:
-            st.markdown(f"#### 🍽️ Restaurantes & Onde Comer em {destino['nome']}")
-            for r in destino["restaurantes"]:
-                st.write(f"• {r}")
-
-            st.markdown("#### 🛒 Mercados & Conveniência")
-            for m in destino["mercados"]:
-                st.write(f"• {m}")
-
-            st.markdown("#### ⛽ Postos de Gasolina")
-            for p in destino["postos"]:
-                st.write(f"• {p}")
-
-        with p_tab2:
-            st.markdown(f"#### 🕒 Cronograma Anti-Perrengue em {destino['nome']}")
-            for passo in destino["roteiro"]:
-                st.write(f"• {passo}")
-            st.info(f"💡 **Dica de ouro:** {destino['dica_ouro']}")
-            st.warning(f"⚠️ **Atenção na estrada:** {destino['alerta']}")
-            st.success(f"🌧️ **Plano B (se chover):** {destino['plano_b']}")
-
-        with p_tab3:
-            st.markdown(
-                f"#### 💸 Estimativa para {st.session_state.pessoas} pessoa(s)"
-            )
-            st.write(
-                f"• ⛽ Gasolina aprox. ({custos['km_total']} km • média Flex): **R$ {custos['combustivel']:.2f}**\n"
-                f"• 🛣️ Pedágios (ida e volta): **R$ {destino['pedagio_ida_volta']:.2f}**\n"
-                f"• 🅿️ Estacionamento: **R$ {destino['estacionamento']:.2f}**\n"
-                f"• 🍽️ Alimentação + Extras ({st.session_state.pessoas}x): **R$ {(destino['alimentacao_pessoa'] + destino['extra_pessoa']) * st.session_state.pessoas:.2f}**"
-            )
-            st.divider()
-            st.metric(
-                "Total Estimado por Pessoa",
-                f"R$ {custos['por_pessoa']:.2f}",
-                f"Total do grupo: R$ {custos['total_geral']:.2f}",
-            )
-
-        st.divider()
-        st.button(
-            "← Voltar para a Página Inicial",
-            key="btn_bottom_voltar",
-            on_click=voltar_inicio,
-            type="primary",
-            use_container_width=True,
-        )
-
-        st.stop()
-
-
-# ==============================================================================
-# VISÃO 1: TELA INICIAL (LISTA DE ROLÊS E BATALHA)
-# ==============================================================================
-st.markdown(
-    f"<h2 style='margin:0; color:{AZUL_ESCURO};'>🚗 QuickRolê!</h2>",
-    unsafe_allow_html=True,
-)
-st.caption("Bate-volta sem perrengue: tempo real de estrada e custo por pessoa.")
-
-resumo_filtro = (
-    f"⚙️ Ajustar Rolê • {st.session_state.pessoas} pess. • até"
-    f" {st.session_state.tempo_max:.1f}h • R$ {st.session_state.orcamento_max}/pess"
-)
-with st.expander(resumo_filtro, expanded=False):
-    c1, c2 = st.columns(2)
-    c1.number_input("Quantas pessoas?", 1, 6, key="pessoas")
-    c2.slider("Estrada máx. (h)", 1.0, 4.0, step=0.5, key="tempo_max")
-
-    st.slider(
-        "Orçamento máx. por pessoa (R$)", 100, 500, step=25, key="orcamento_max"
-    )
-    st.caption(
-        "⛽ Gasto com combustível estimado pela média de um carro Flex na estrada."
-    )
-
-todas_vibes = sorted(list(set(d["vibe"] for d in DESTINOS)))
-vibe_selecionada = st.pills(
-    "Qual a vibe de hoje?",
-    options=todas_vibes,
-    selection_mode="multi",
-    default=todas_vibes,
-)
-
-resultados = []
-for d in DESTINOS:
-    c = calcular_custos(d, st.session_state.pessoas)
-    vibes_ativas = vibe_selecionada if vibe_selecionada else todas_vibes
-    if (
-        d["vibe"] in vibes_ativas
-        and d["tempo_horas"] <= st.session_state.tempo_max
-        and c["por_pessoa"] <= st.session_state.orcamento_max
-    ):
-        resultados.append({**d, **c})
-
-tab1, tab2 = st.tabs(["🧭 Explorar Rolês", "⚔️ Batalha 1x1"])
-
-with tab1:
-    if not resultados:
-        st.warning(
-            "Nenhum rolê coube nesses filtros. Toque em **Ajustar Rolê** lá em cima para ampliar!"
-        )
-    else:
-        st.caption(f"Mostrando **{len(resultados)}** opções dentro do seu perfil:")
-        for item in resultados:
-            with st.container(border=True):
-                st.markdown(
-                    f"<span class='badge-vibe'>{item['vibe']}</span>"
-                    f"<h4 style='margin:0;'>{item['nome']}</h4>"
-                    f"<p style='margin:0; font-size:0.82rem; opacity:0.75;'>📍 {item['regiao']}</p>",
-                    unsafe_allow_html=True,
-                )
-
-                st.markdown(
-                    f"""
-                    <div class="kpi-row">
-                        <div class="kpi-box">
-                            <div class="kpi-label">⏱️ Estrada</div>
-                            <div class="kpi-value">{item['tempo_horas']:.1f}h</div>
-                        </div>
-                        <div class="kpi-box">
-                            <div class="kpi-label">💸 Por pessoa</div>
-                            <div class="kpi-value">R$ {item['por_pessoa']:.0f}</div>
-                        </div>
-                        <div class="kpi-box">
-                            <div class="kpi-label">👥 Grupo ({st.session_state.pessoas}x)</div>
-                            <div class="kpi-value">R$ {item['total_geral']:.0f}</div>
-                        </div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-
-                if st.button(
-                    f"Abrir página de {item['nome']} →",
-                    key=f"btn_{item['nome']}",
-                    use_container_width=True,
-                ):
-                    st.session_state.destino_ativo = item["nome"]
-                    st.rerun()
-
-with tab2:
-    nomes = [d["nome"] for d in DESTINOS]
-    col_a, col_b = st.columns(2)
-    esc1 = col_a.selectbox("Opção A", nomes, index=0)
-    esc2 = col_b.selectbox("Opção B", nomes, index=1)
-
-    d1 = next(d for d in DESTINOS if d["nome"] == esc1)
-    d2 = next(d for d in DESTINOS if d["nome"] == esc2)
-    c1 = calcular_custos(d1, st.session_state.pessoas)
-    c2 = calcular_custos(d2, st.session_state.pessoas)
-
-    mais_barato = d1["nome"] if c1["por_pessoa"] < c2["por_pessoa"] else d2["nome"]
-    mais_rapido = d1["nome"] if d1["tempo_horas"] < d2["tempo_horas"] else d2["nome"]
-    st.info(
-        f"🏆 **Mais econômico:** {mais_barato}  \n"
-        f"⚡ **Mais perto:** {mais_rapido}"
-    )
-
-    for titulo, val1, val2, melhor in [
-        (
-            "💸 Custo por pessoa",
-            f"R$ {c1['por_pessoa']:.0f}",
-            f"R$ {c2['por_pessoa']:.0f}",
-            1 if c1["por_pessoa"] < c2["por_pessoa"] else 2,
-        ),
-        (
-            "⏱️ Tempo de estrada",
-            f"{d1['tempo_horas']:.1f}h ({d1['distancia_km']} km)",
-            f"{d2['tempo_horas']:.1f}h ({d2['distancia_km']} km)",
-            1 if d1["tempo_horas"] < d2["tempo_horas"] else 2,
-        ),
-        (
-            "⛽ Gasolina aprox. (Flex) + Pedágio",
-            f"R$ {c1['combustivel'] + d1['pedagio_ida_volta']:.0f}",
-            f"R$ {c2['combustivel'] + d2['pedagio_ida_volta']:.0f}",
-            1
-            if (c1["combustivel"] + d1["pedagio_ida_volta"])
-            < (c2["combustivel"] + d2["pedagio_ida_volta"])
-            else 2,
-        ),
-    ]:
-        with st.container(border=True):
-            st.caption(titulo)
-            ca, cb = st.columns(2)
-            ca.markdown(f"**{d1['nome']}**  \n{val1} <span class='winner-tag'>{'✅' if melhor == 1 else ''}</span>", unsafe_allow_html=True)
-            cb.markdown(f"**{d2['nome']}**  \n{val2} <span class='winner-tag'>{'✅' if melhor == 2 else ''}</span>", unsafe_allow_html=True)
-
-    b_col1, b_col2 = st.columns(2)
-    if b_col1.button(f"Ver {d1['nome']} →", key="bat_btn_1", use_container_width=True):
-        st.session_state.destino_ativo = d1["nome"]
-        st.rerun()
-    if b_col2.button(f"Ver {d2['nome']} →", key="bat_btn_2", use_container_width=True):
-        st.session_state.destino_ativo = d2["nome"]
-        st.rerun()
