@@ -5,13 +5,6 @@ import urllib.parse
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(
-    page_title="Quick Role SP",
-    page_icon="🚗",
-    layout="centered",
-    initial_sidebar_state="collapsed",
-)
-
 # --- PALETA DE CORES DO LOGO ---
 AZUL_ESCURO = "#002F6C"
 AZUL_AGUA = "#1BBDF3"
@@ -29,6 +22,13 @@ DURACAO_ABERTURA = 5.0
 
 # Opcional: coloque o arquivo do logo no repo (ex: "logo_quickrole.png")
 LOGO_PATH = Path("logo_quickrole.png")
+
+st.set_page_config(
+    page_title="Quick Role SP",
+    page_icon=str(LOGO_PATH) if LOGO_PATH.exists() else "🧭",
+    layout="centered",
+    initial_sidebar_state="collapsed",
+)
 
 # Parâmetro padrão realista: média de carro Flex na estrada (R$/km)
 CUSTO_KM_FLEX = 0.52
@@ -52,6 +52,29 @@ if "user_lon" not in st.session_state:
     st.session_state.user_lon = None
 if "mostrar_escolha_rota" not in st.session_state:
     st.session_state.mostrar_escolha_rota = False
+
+
+def obter_mini_logo_html(tamanho_px=26):
+    if LOGO_PATH.exists():
+        b64 = base64.b64encode(LOGO_PATH.read_bytes()).decode("utf-8")
+        mime = "image/png" if LOGO_PATH.suffix.lower() == ".png" else "image/jpeg"
+        return (
+            f"<img src='data:{mime};base64,{b64}' alt='Quick Role SP' "
+            f"style='width:{tamanho_px}px; height:{tamanho_px}px; object-fit:cover; "
+            f"border-radius:7px; vertical-align:middle; display:inline-block;' />"
+        )
+
+    svg_mini = (
+        f"<svg width='{tamanho_px}' height='{tamanho_px}' viewBox='0 0 120 120' "
+        "fill='none' xmlns='http://www.w3.org/2000/svg' "
+        "style='vertical-align:middle; display:inline-block;'>"
+        f"<circle cx='60' cy='60' r='54' fill='#EFF8FF' stroke='{AZUL_AGUA}' stroke-width='5'/>"
+        f"<path d='M60 20C42.3269 20 28 34.3269 28 52C28 74.2 60 100 60 100C60 100 92 74.2 92 52C92 34.3269 77.6731 20 60 20Z' fill='{AZUL_ESCURO}'/>"
+        f"<circle cx='60' cy='51' r='13' fill='{AZUL_AGUA}'/>"
+        f"<path d='M20 77C40 66 76 58 99 38' stroke='{OURO_ESTRADA}' stroke-width='7' stroke-linecap='round'/>"
+        "</svg>"
+    )
+    return svg_mini
 
 
 def render_splash_exclusiva():
@@ -224,6 +247,25 @@ div[data-testid="stPills"] button[aria-pressed="false"] {
     margin-bottom: 4px;
 }
 
+/* Cabeçalho com mini marca */
+.brand-header {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+}
+.brand-header-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: __AZUL_ESCURO__;
+    line-height: 1.15;
+}
+.brand-header-title span {
+    color: __OURO_ESTRADA__;
+}
+
 /* Botões secundários (topo e cards) em Azul Água com fonte branca */
 div[data-testid="stVerticalBlock"] button[kind="secondary"] {
     background-color: __AZUL_AGUA__;
@@ -299,6 +341,7 @@ div.stButton > button[kind="primary"]:hover {
 app_css = (
     app_css_tpl.replace("__AZUL_ESCURO__", AZUL_ESCURO)
     .replace("__AZUL_AGUA__", AZUL_AGUA)
+    .replace("__OURO_ESTRADA__", OURO_ESTRADA)
     .replace("__BRANCO__", BRANCO)
     .replace("__CINZA_TEXTO__", CINZA_TEXTO)
 )
@@ -1059,7 +1102,7 @@ if st.session_state.destino_ativo is not None:
             use_container_width=True,
         )
         nav_col2.button(
-            "🏠 Quick Role SP",
+            "Início • Quick Role SP",
             key="btn_top_home",
             on_click=voltar_inicio,
             use_container_width=True,
@@ -1090,7 +1133,7 @@ if st.session_state.destino_ativo is not None:
         render_mapa_rota_interativo(destino)
 
         if st.button(
-            "🚗 Iniciar rota",
+            "Iniciar rota",
             key="btn_iniciar_rota",
             type="primary",
             use_container_width=True,
@@ -1103,12 +1146,12 @@ if st.session_state.destino_ativo is not None:
             st.caption("Escolha o aplicativo para iniciar a navegação:")
             col_m1, col_m2 = st.columns(2)
             col_m1.link_button(
-                "🗺️ Google Maps",
+                "Google Maps",
                 gmaps_url,
                 use_container_width=True,
             )
             col_m2.link_button(
-                "🚙 Waze",
+                "Waze",
                 waze_url,
                 use_container_width=True,
             )
@@ -1171,7 +1214,10 @@ if st.session_state.destino_ativo is not None:
 # VISÃO 1: TELA INICIAL (LISTA DE ROLÊS E BATALHA)
 # ==============================================================================
 st.markdown(
-    f"<h2 style='margin:0; color:{AZUL_ESCURO};'>🚗 Quick Role SP</h2>",
+    f"<div class='brand-header'>"
+    f"{obter_mini_logo_html(30)}"
+    f"<h2 class='brand-header-title'>QUICK ROLE <span>SP</span></h2>"
+    f"</div>",
     unsafe_allow_html=True,
 )
 st.caption("Bate-volta saindo de São Paulo (capital): distância, tempo de estrada e custo por pessoa.")
