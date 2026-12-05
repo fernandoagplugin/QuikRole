@@ -22,7 +22,7 @@ CINZA_TEXTO = "rgba(0, 0, 0, 0.78)"
 # Tempo da abertura em segundos
 DURACAO_ABERTURA = 3.0
 
-# Opcional: coloque o ficheiro do logo no repo (ex: "logo_quickrole.png")
+# Opcional: coloque o arquivo do logo no repo (ex: "logo_quickrole.png")
 LOGO_PATH = Path("logo_quickrole.png")
 
 # Parâmetro padrão realista: média de carro Flex na estrada (R$/km)
@@ -51,7 +51,7 @@ def render_splash_exclusiva():
         )
     else:
         svg_tpl = """
-        <svg width="124" height="124" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg width="128" height="128" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="60" cy="60" r="54" fill="#EFF8FF" stroke="__AZUL_AGUA__" stroke-width="2.5" stroke-dasharray="6 6"/>
             <path d="M60 18C41.2223 18 26 33.2223 26 52C26 75.5 60 102 60 102C60 102 94 75.5 94 52C94 33.2223 78.7777 18 60 18Z" fill="__AZUL_ESCURO__"/>
             <circle cx="60" cy="51" r="14" fill="__AZUL_AGUA__"/>
@@ -69,90 +69,69 @@ def render_splash_exclusiva():
     <style>
     [data-testid="collapsedControl"], #MainMenu, footer, header {display: none !important;}
     .block-container {
-        padding-top: 1.1rem !important;
-        padding-bottom: 2.8rem !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
         padding-left: 0.9rem !important;
         padding-right: 0.9rem !important;
         max-width: 540px !important;
     }
-    @keyframes qrLogoPop {
-        0% { opacity: 0; transform: translateY(18px) scale(0.88); }
-        45% { opacity: 1; transform: translateY(0px) scale(1.03); }
-        100% { opacity: 1; transform: translateY(0px) scale(1); }
+    @keyframes qrLogoFlow {
+        0% { opacity: 0; transform: translateY(16px) scale(0.9); }
+        55% { opacity: 1; transform: translateY(0px) scale(1.02); }
+        100% { opacity: 1; transform: translateY(-2px) scale(1); }
     }
-    @keyframes qrTextSlide {
+    @keyframes qrTextFlow {
         0% { opacity: 0; transform: translateY(10px); }
         35% { opacity: 0; transform: translateY(10px); }
         100% { opacity: 1; transform: translateY(0px); }
     }
-    @keyframes qrRoadBar {
-        0% { width: 0%; }
-        100% { width: 100%; }
-    }
-    .qr-splash-card {
-        min-height: 76vh;
+    .qr-splash-screen {
+        min-height: 100dvh;
         width: 100%;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         text-align: center;
-        background: radial-gradient(circle at center, #FFFFFF 0%, #F0F9FF 80%, #E0F2FE 100%);
-        border: 1px solid rgba(0, 47, 108, 0.08);
-        border-radius: 22px;
+        background: radial-gradient(circle at center, #FFFFFF 0%, #F4FAFF 78%, #E6F4FE 100%);
         padding: 24px 18px;
         box-sizing: border-box;
     }
     .qr-logo-anim {
-        animation: qrLogoPop 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        animation: qrLogoFlow 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         display: flex;
         justify-content: center;
         align-items: center;
     }
     .qr-brand-title {
-        margin-top: 16px;
-        font-size: 1.9rem;
+        margin-top: 18px;
+        font-size: 1.95rem;
         font-weight: 800;
         letter-spacing: -0.02em;
         color: __AZUL_ESCURO__;
-        animation: qrTextSlide 1.4s ease forwards;
+        animation: qrTextFlow 2.1s ease forwards;
     }
     .qr-brand-title span {
         color: __OURO_ESTRADA__;
     }
     .qr-brand-sub {
-        margin-top: 4px;
-        font-size: 0.92rem;
+        margin-top: 6px;
+        font-size: 0.94rem;
         font-weight: 600;
         color: #475569;
-        animation: qrTextSlide 1.6s ease forwards;
-    }
-    .qr-progress-wrap {
-        width: 170px;
-        height: 4px;
-        background: rgba(0, 47, 108, 0.12);
-        border-radius: 999px;
-        overflow: hidden;
-        margin-top: 24px;
-    }
-    .qr-progress-fill {
-        height: 100%;
-        background: linear-gradient(90deg, __AZUL_ESCURO__, __AZUL_AGUA__, __OURO_ESTRADA__);
-        animation: qrRoadBar __DURACAO__s linear forwards;
+        animation: qrTextFlow 2.4s ease forwards;
     }
     </style>
-    <div class="qr-splash-card">
+    <div class="qr-splash-screen">
         <div class="qr-logo-anim">__LOGO_HTML__</div>
         <div class="qr-brand-title">QUICK<span>ROLÊ!</span></div>
         <div class="qr-brand-sub">Bate-Volta sem Perrengue</div>
-        <div class="qr-progress-wrap"><div class="qr-progress-fill"></div></div>
     </div>
     """
     splash_html = (
         splash_tpl.replace("__AZUL_ESCURO__", AZUL_ESCURO)
         .replace("__AZUL_AGUA__", AZUL_AGUA)
         .replace("__OURO_ESTRADA__", OURO_ESTRADA)
-        .replace("__DURACAO__", f"{DURACAO_ABERTURA:.1f}")
         .replace("__LOGO_HTML__", logo_html)
     )
     st.markdown(splash_html, unsafe_allow_html=True)
@@ -705,10 +684,10 @@ tab1, tab2 = st.tabs(["🧭 Explorar Rolês", "⚔️ Batalha 1x1"])
 with tab1:
     if not resultados:
         st.warning(
-            "Nenhum rolê coube nesses filtros. Toca em **Ajustar Rolê** lá em cima para ampliar!"
+            "Nenhum rolê coube nesses filtros. Toque em **Ajustar Rolê** lá em cima para ampliar!"
         )
     else:
-        st.caption(f"A mostrar **{len(resultados)}** opções dentro do teu perfil:")
+        st.caption(f"Mostrando **{len(resultados)}** opções dentro do seu perfil:")
         for item in resultados:
             with st.container(border=True):
                 st.markdown(
@@ -746,7 +725,7 @@ with tab2:
     mais_barato = d1["nome"] if c1["por_pessoa"] < c2["por_pessoa"] else d2["nome"]
     mais_rapido = d1["nome"] if d1["tempo_horas"] < d2["tempo_horas"] else d2["nome"]
     st.info(
-        f"🏆 **Mais económico:** {mais_barato}  \n"
+        f"🏆 **Mais econômico:** {mais_barato}  \n"
         f"⚡ **Mais perto:** {mais_rapido}"
     )
 
