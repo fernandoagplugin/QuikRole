@@ -312,4 +312,456 @@ DESTINOS = [
         "roteiro": [
             "06h15 • Saída de SP (Tamoios livre)",
             "08h50 • Chegada em Paúba + café local",
-            "09
+            "09h30 • Praia tranquila e mar calmo",
+            "13h00 • Almoço PF caiçara pé na areia",
+            "16h00 • Retorno antes do pico da serra",
+        ],
+    },
+    {
+        "nome": "Praia do Guaiúba",
+        "regiao": "Litoral Sul • Guarujá",
+        "vibe": "Praia & Mar",
+        "distancia_km": 95,
+        "tempo_horas": 1.6,
+        "pedagio_ida_volta": 73.60,
+        "estacionamento": 35.00,
+        "alimentacao_pessoa": 75.00,
+        "extra_pessoa": 25.00,
+        "rodovia": "Imigrantes + Piaçaguera",
+        "lat": -24.0161,
+        "lon": -46.2917,
+        "maps_query": "Praia+do+Guaiuba+Guaruja",
+        "alerta": "Pedágio alto na Imigrantes, mas acesso rápido sem cruzar a ilha.",
+        "dica_ouro": "Enseada fechada com poucas ondas; evite chegar após 9h30 em dias de sol.",
+        "plano_b": "Aquário Acqua Mundo ou restaurantes cobertos na Enseada.",
+        "restaurantes": [
+            "Quiosques da orla do Guaiúba (porções e peixe frito)",
+            "Restaurante Tahiti (próximo ao acesso da praia)",
+            "Avelino's (clássico de frutos do mar na região)",
+        ],
+        "mercados": [
+            "Mercadinho do Bairro no acesso ao Guaiúba",
+            "Supermercado Pão de Açúcar / Extra no centro do Guarujá (10 min)",
+        ],
+        "postos": [
+            "Posto Ipiranga na Av. Santos Dumont (antes do acesso ao bairro)",
+            "Postos na Rod. Cônego Domênico Rangoni",
+        ],
+        "roteiro": [
+            "07h00 • Saída de SP pela Imigrantes",
+            "08h35 • Chegada no Guaiúba",
+            "12h30 • Almoço nos quiosques da orla",
+            "15h30 • Caminhada até o mirante",
+            "16h30 • Retorno antes do fluxo da serra",
+        ],
+    },
+    {
+        "nome": "Santo Antônio do Pinhal",
+        "regiao": "Serra da Mantiqueira",
+        "vibe": "Serra & Frio",
+        "distancia_km": 170,
+        "tempo_horas": 2.5,
+        "pedagio_ida_volta": 38.00,
+        "estacionamento": 20.00,
+        "alimentacao_pessoa": 110.00,
+        "extra_pessoa": 35.00,
+        "rodovia": "Ayrton Senna + Carvalho Pinto + SP-046",
+        "lat": -22.8256,
+        "lon": -45.6625,
+        "maps_query": "Santo+Antonio+do+Pinhal+SP",
+        "alerta": "Subida de serra sinuosa no trecho final; atenção à neblina à tarde.",
+        "dica_ouro": "Mais vazia e barata que Campos do Jordão a poucos km de distância.",
+        "plano_b": "Roteiro de trutas, fondues e cervejarias cobertas.",
+        "restaurantes": [
+            "Restaurante Arco-Íris (especializado em trutas com vista)",
+            "Donna Pinha (gastronomia da serra no centrinho)",
+            "Bistrô Seu Benedito (aconchegante e bem avaliado)",
+        ],
+        "mercados": [
+            "Supermercado Pinhalense (no centro, bom para vinhos e queijos)",
+            "Empórios locais na Av. Ministro Nelson Hungria",
+        ],
+        "postos": [
+            "Posto Shell no trevo de acesso ao centro de Santo Antônio",
+            "Postos na Carvalho Pinto antes de pegar a SP-046",
+        ],
+        "roteiro": [
+            "07h30 • Saída de SP pela Ayrton Senna",
+            "10h00 • Vista panorâmica no Pico Agudo",
+            "12h30 • Almoço de truta na cidade",
+            "14h30 • Jardim dos Pinhais Ecco Parque",
+            "17h00 • Café colonial e retorno",
+        ],
+    },
+    {
+        "nome": "São Roque (Roteiro do Vinho)",
+        "regiao": "Interior • 68 km de SP",
+        "vibe": "Gastronomia",
+        "distancia_km": 68,
+        "tempo_horas": 1.2,
+        "pedagio_ida_volta": 24.80,
+        "estacionamento": 15.00,
+        "alimentacao_pessoa": 120.00,
+        "extra_pessoa": 40.00,
+        "rodovia": "Castello Branco ou Raposo Tavares",
+        "lat": -23.5683,
+        "lon": -47.1206,
+        "maps_query": "Estrada+do+Vinho+Sao+Roque",
+        "alerta": "Trânsito lento na Estrada do Vinho entre 12h e 15h.",
+        "dica_ouro": "Deguste nas vinícolas menores de manhã e almoce após as 14h.",
+        "plano_b": "100% aproveitável com chuva (vinícolas e restaurantes).",
+        "restaurantes": [
+            "Quinta do Olivardo (culinária portuguesa e bolinho de bacalhau)",
+            "Vila Don Patto (complexo com restaurante português e italiano)",
+            "Cantina Tia Lina (massas artesanais e alcachofra)",
+        ],
+        "mercados": [
+            "Lojas de fábrica e empórios ao longo da Estrada do Vinho",
+            "Supermercado São Roque (no centro, 5 min da entrada do roteiro)",
+        ],
+        "postos": [
+            "Posto Graal na Rod. Castello Branco (km 56)",
+            "Posto Ipiranga na Av. Bandeirantes (acesso à Estrada do Vinho)",
+        ],
+        "roteiro": [
+            "08h30 • Saída de SP pela Castello",
+            "09h45 • Degustação na primeira vinícola",
+            "12h00 • Passeio na Fazenda Angolana",
+            "14h00 • Almoço na Estrada do Vinho",
+            "16h30 • Compras e volta para SP",
+        ],
+    },
+    {
+        "nome": "Paranapiacaba",
+        "regiao": "ABC • Serra do Mar",
+        "vibe": "Trilha & Cultura",
+        "distancia_km": 60,
+        "tempo_horas": 1.2,
+        "pedagio_ida_volta": 0.00,
+        "estacionamento": 25.00,
+        "alimentacao_pessoa": 65.00,
+        "extra_pessoa": 40.00,
+        "rodovia": "Anchieta + Índio Tibiriçá",
+        "lat": -23.7775,
+        "lon": -46.3008,
+        "maps_query": "Paranapiacaba+Santo+Andre",
+        "alerta": "Neblina densa após 14h; leve corta-vento mesmo no verão.",
+        "dica_ouro": "Zero pedágio! Trilhas na mata exigem monitor local na entrada.",
+        "plano_b": "Museu Castelo, Clube Lyra-Serrano e cafés históricos.",
+        "restaurantes": [
+            "Bar da Zilda (comida caseira tradicional na parte baixa)",
+            "Estação Cavina (ambiente histórico e pratos típicos)",
+            "Cafés com doces de cambuci na rua principal",
+        ],
+        "mercados": [
+            "Mercearias pequenas na vila (leve dinheiro/Pix, sinal oscila)",
+            "Mercados maiores apenas em Rio Grande da Serra (15 min antes)",
+        ],
+        "postos": [
+            "Não há posto dentro da vila — abasteça na Rod. Índio Tibiriçá ou em Rio Grande da Serra"
+        ],
+        "roteiro": [
+            "08h00 • Saída de SP",
+            "09h15 • Café da manhã na vila inglesa",
+            "10h00 • Trilha guiada ou tour ferroviário",
+            "13h00 • Almoço caseiro na vila",
+            "15h30 • Fotos na passarela e retorno",
+        ],
+    },
+]
+
+
+def voltar_inicio():
+    st.session_state.destino_ativo = None
+
+
+def calcular_custos(d, pessoas):
+    km_total = d["distancia_km"] * 2
+    combustivel = km_total * CUSTO_KM_FLEX
+    fixo_carro = combustivel + d["pedagio_ida_volta"] + d["estacionamento"]
+    variavel_total = (d["alimentacao_pessoa"] + d["extra_pessoa"]) * pessoas
+    total_geral = fixo_carro + variavel_total
+    por_pessoa = total_geral / pessoas
+    return {
+        "km_total": km_total,
+        "combustivel": combustivel,
+        "total_geral": total_geral,
+        "por_pessoa": por_pessoa,
+    }
+
+
+def render_kpi_row(tempo_txt, pessoa_txt, grupo_txt):
+    kpi_tpl = """
+    <div class="kpi-row">
+        <div class="kpi-box">
+            <div class="kpi-label">⏱️ Estrada</div>
+            <div class="kpi-value">__TEMPO__</div>
+        </div>
+        <div class="kpi-box">
+            <div class="kpi-label">💸 Por pessoa</div>
+            <div class="kpi-value">__PESSOA__</div>
+        </div>
+        <div class="kpi-box">
+            <div class="kpi-label">👥 Grupo</div>
+            <div class="kpi-value">__GRUPO__</div>
+        </div>
+    </div>
+    """
+    st.markdown(
+        kpi_tpl.replace("__TEMPO__", tempo_txt)
+        .replace("__PESSOA__", pessoa_txt)
+        .replace("__GRUPO__", grupo_txt),
+        unsafe_allow_html=True,
+    )
+
+
+# ==============================================================================
+# VISÃO 2: PÁGINA COMPLETA DO ROLÊ SELECIONADO
+# ==============================================================================
+if st.session_state.destino_ativo is not None:
+    destino = next(
+        (d for d in DESTINOS if d["nome"] == st.session_state.destino_ativo),
+        None,
+    )
+    if destino:
+        nav_col1, nav_col2 = st.columns([1.2, 1.8])
+        nav_col1.button(
+            "← Voltar",
+            key="btn_top_voltar",
+            on_click=voltar_inicio,
+            use_container_width=True,
+        )
+        nav_col2.button(
+            "🏠 QuickRolê! (Início)",
+            key="btn_top_home",
+            on_click=voltar_inicio,
+            use_container_width=True,
+        )
+
+        st.divider()
+
+        custos = calcular_custos(destino, st.session_state.pessoas)
+
+        st.markdown(
+            f"<span class='badge-vibe'>{destino['vibe']}</span>"
+            f"<h2 style='margin:0; color:{AZUL_ESCURO};'>{destino['nome']}</h2>"
+            f"<p style='margin:0 0 12px 0; font-size:0.95rem; opacity:0.9;'>📍 {destino['regiao']} • Via {destino['rodovia']}</p>",
+            unsafe_allow_html=True,
+        )
+
+        render_kpi_row(
+            f"{destino['tempo_horas']:.1f}h ({destino['distancia_km']}km)",
+            f"R$ {custos['por_pessoa']:.0f}",
+            f"{st.session_state.pessoas}x • R$ {custos['total_geral']:.0f}",
+        )
+
+        col_m1, col_m2 = st.columns(2)
+        col_m1.link_button(
+            "🗺️ Abrir no Google Maps",
+            f"https://www.google.com/maps/search/?api=1&query={destino['maps_query']}",
+            use_container_width=True,
+        )
+        col_m2.link_button(
+            "🚙 Ir com Waze",
+            f"https://waze.com/ul?q={destino['maps_query']}&navigate=yes",
+            use_container_width=True,
+        )
+
+        st.markdown(f"### 🗺️ Mapa da Região de {destino['nome']}")
+        df_mapa = pd.DataFrame([
+            {"lat": destino["lat"], "lon": destino["lon"]},
+            {"lat": destino["lat"] + 0.004, "lon": destino["lon"] + 0.003},
+            {"lat": destino["lat"] - 0.003, "lon": destino["lon"] + 0.004},
+            {"lat": destino["lat"] + 0.002, "lon": destino["lon"] - 0.004},
+        ])
+        st.map(df_mapa, zoom=13, use_container_width=True)
+        st.caption(
+            f"Distância total ida e volta: **{custos['km_total']} km** saindo de São Paulo."
+        )
+
+        p_tab1, p_tab2, p_tab3 = st.tabs(
+            ["🏪 Onde Ir & Apoio", "⏱️ Roteiro", "💰 Custos"]
+        )
+
+        with p_tab1:
+            st.markdown(f"#### 🍽️ Restaurantes & Onde Comer em {destino['nome']}")
+            for r in destino["restaurantes"]:
+                st.write(f"• {r}")
+
+            st.markdown("#### 🛒 Mercados & Conveniência")
+            for m in destino["mercados"]:
+                st.write(f"• {m}")
+
+            st.markdown("#### ⛽ Postos de Combustível")
+            for p in destino["postos"]:
+                st.write(f"• {p}")
+
+        with p_tab2:
+            st.markdown(f"#### 🕒 Cronograma Anti-Perrengue em {destino['nome']}")
+            for passo in destino["roteiro"]:
+                st.write(f"• {passo}")
+            st.info(f"💡 **Dica de ouro:** {destino['dica_ouro']}")
+            st.warning(f"⚠️ **Atenção na estrada:** {destino['alerta']}")
+            st.success(f"🌧️ **Plano B (se chover):** {destino['plano_b']}")
+
+        with p_tab3:
+            st.markdown(
+                f"#### 💸 Estimativa para {st.session_state.pessoas} pessoa(s)"
+            )
+            st.write(
+                f"• ⛽ Combustível aprox. ({custos['km_total']} km • média Flex): **R$ {custos['combustivel']:.2f}**\n"
+                f"• 🛣️ Pedágios (ida e volta): **R$ {destino['pedagio_ida_volta']:.2f}**\n"
+                f"• 🅿️ Estacionamento: **R$ {destino['estacionamento']:.2f}**\n"
+                f"• 🍽️ Alimentação + Extras ({st.session_state.pessoas}x): **R$ {(destino['alimentacao_pessoa'] + destino['extra_pessoa']) * st.session_state.pessoas:.2f}**"
+            )
+            st.divider()
+            st.metric(
+                "Total Estimado por Pessoa",
+                f"R$ {custos['por_pessoa']:.2f}",
+                f"Total do grupo: R$ {custos['total_geral']:.2f}",
+            )
+
+        st.divider()
+        st.button(
+            "← Voltar para a Página Inicial",
+            key="btn_bottom_voltar",
+            on_click=voltar_inicio,
+            type="primary",
+            use_container_width=True,
+        )
+
+        st.stop()
+
+
+# ==============================================================================
+# VISÃO 1: TELA INICIAL (LISTA DE ROLÊS E BATALHA)
+# ==============================================================================
+st.markdown(
+    f"<h2 style='margin:0; color:{AZUL_ESCURO};'>🚗 QuickRolê!</h2>",
+    unsafe_allow_html=True,
+)
+st.caption("Bate-volta sem perrengue: tempo real de estrada e custo por pessoa.")
+
+resumo_filtro = (
+    f"⚙️ Ajustar Rolê • {st.session_state.pessoas} pess. • até"
+    f" {st.session_state.tempo_max:.1f}h • R$ {st.session_state.orcamento_max}/pess"
+)
+with st.expander(resumo_filtro, expanded=False):
+    c1, c2 = st.columns(2)
+    c1.number_input("Quantas pessoas?", 1, 6, key="pessoas")
+    c2.slider("Estrada máx. (h)", 1.0, 4.0, step=0.5, key="tempo_max")
+
+    st.slider(
+        "Orçamento máx. por pessoa (R$)", 100, 500, step=25, key="orcamento_max"
+    )
+    st.caption(
+        "⛽ Gasto com combustível estimado pela média de um carro Flex na estrada."
+    )
+
+todas_vibes = sorted(list(set(d["vibe"] for d in DESTINOS)))
+vibe_selecionada = st.pills(
+    "Qual a vibe de hoje?",
+    options=todas_vibes,
+    selection_mode="multi",
+    default=todas_vibes,
+)
+
+vibes_ativas = vibe_selecionada if vibe_selecionada else todas_vibes
+resultados = []
+for d in DESTINOS:
+    c = calcular_custos(d, st.session_state.pessoas)
+    if (
+        d["vibe"] in vibes_ativas
+        and d["tempo_horas"] <= st.session_state.tempo_max
+        and c["por_pessoa"] <= st.session_state.orcamento_max
+    ):
+        entrada = dict(d)
+        entrada.update(c)
+        resultados.append(entrada)
+
+tab1, tab2 = st.tabs(["🧭 Explorar Rolês", "⚔️ Batalha 1x1"])
+
+with tab1:
+    if not resultados:
+        st.warning(
+            "Nenhum rolê coube nesses filtros. Toque em **Ajustar Rolê** lá em cima para ampliar!"
+        )
+    else:
+        st.caption(f"Mostrando **{len(resultados)}** opções dentro do seu perfil:")
+        for item in resultados:
+            with st.container(border=True):
+                st.markdown(
+                    f"<span class='badge-vibe'>{item['vibe']}</span>"
+                    f"<h4 style='margin:0;'>{item['nome']}</h4>"
+                    f"<p style='margin:0; font-size:0.82rem; opacity:0.75;'>📍 {item['regiao']}</p>",
+                    unsafe_allow_html=True,
+                )
+
+                render_kpi_row(
+                    f"{item['tempo_horas']:.1f}h",
+                    f"R$ {item['por_pessoa']:.0f}",
+                    f"{st.session_state.pessoas}x • R$ {item['total_geral']:.0f}",
+                )
+
+                if st.button(
+                    f"Abrir página de {item['nome']} →",
+                    key=f"btn_{item['nome']}",
+                    use_container_width=True,
+                ):
+                    st.session_state.destino_ativo = item["nome"]
+                    st.rerun()
+
+with tab2:
+    nomes = [d["nome"] for d in DESTINOS]
+    col_a, col_b = st.columns(2)
+    esc1 = col_a.selectbox("Opção A", nomes, index=0)
+    esc2 = col_b.selectbox("Opção B", nomes, index=1)
+
+    d1 = next(d for d in DESTINOS if d["nome"] == esc1)
+    d2 = next(d for d in DESTINOS if d["nome"] == esc2)
+    c1 = calcular_custos(d1, st.session_state.pessoas)
+    c2 = calcular_custos(d2, st.session_state.pessoas)
+
+    mais_barato = d1["nome"] if c1["por_pessoa"] < c2["por_pessoa"] else d2["nome"]
+    mais_rapido = d1["nome"] if d1["tempo_horas"] < d2["tempo_horas"] else d2["nome"]
+    st.info(
+        f"🏆 **Mais econômico:** {mais_barato}  \n"
+        f"⚡ **Mais perto:** {mais_rapido}"
+    )
+
+    for titulo, val1, val2, melhor in [
+        (
+            "💸 Custo por pessoa",
+            f"R$ {c1['por_pessoa']:.0f}",
+            f"R$ {c2['por_pessoa']:.0f}",
+            1 if c1["por_pessoa"] < c2["por_pessoa"] else 2,
+        ),
+        (
+            "⏱️ Tempo de estrada",
+            f"{d1['tempo_horas']:.1f}h ({d1['distancia_km']} km)",
+            f"{d2['tempo_horas']:.1f}h ({d2['distancia_km']} km)",
+            1 if d1["tempo_horas"] < d2["tempo_horas"] else 2,
+        ),
+        (
+            "⛽ Combustível aprox. (Flex) + Pedágio",
+            f"R$ {c1['combustivel'] + d1['pedagio_ida_volta']:.0f}",
+            f"R$ {c2['combustivel'] + d2['pedagio_ida_volta']:.0f}",
+            1
+            if (c1["combustivel"] + d1["pedagio_ida_volta"])
+            < (c2["combustivel"] + d2["pedagio_ida_volta"])
+            else 2,
+        ),
+    ]:
+        with st.container(border=True):
+            st.caption(titulo)
+            ca, cb = st.columns(2)
+            ca.markdown(f"**{d1['nome']}**  \n{val1} <span class='winner-tag'>{'✅' if melhor == 1 else ''}</span>", unsafe_allow_html=True)
+            cb.markdown(f"**{d2['nome']}**  \n{val2} <span class='winner-tag'>{'✅' if melhor == 2 else ''}</span>", unsafe_allow_html=True)
+
+    b_col1, b_col2 = st.columns(2)
+    if b_col1.button(f"Ver {d1['nome']} →", key="bat_btn_1", use_container_width=True):
+        st.session_state.destino_ativo = d1["nome"]
+        st.rerun()
+    if b_col2.button(f"Ver {d2['nome']} →", key="bat_btn_2", use_container_width=True):
+        st.session_state.destino_ativo = d2["nome"]
+        st.rerun()
