@@ -66,6 +66,9 @@ def render_splash_exclusiva():
         )
 
     splash_tpl = """
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
     [data-testid="collapsedControl"], #MainMenu, footer, header {display: none !important;}
     .block-container {
@@ -74,6 +77,7 @@ def render_splash_exclusiva():
         padding-left: 0.9rem !important;
         padding-right: 0.9rem !important;
         max-width: 540px !important;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
     }
     @keyframes qrLogoFlow {
         0% { opacity: 0; transform: translateY(16px) scale(0.9); }
@@ -96,6 +100,7 @@ def render_splash_exclusiva():
         background: radial-gradient(circle at center, #FFFFFF 0%, #F4FAFF 78%, #E6F4FE 100%);
         padding: 24px 18px;
         box-sizing: border-box;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
     .qr-logo-anim {
         animation: qrLogoFlow 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -105,9 +110,9 @@ def render_splash_exclusiva():
     }
     .qr-brand-title {
         margin-top: 18px;
-        font-size: 1.95rem;
+        font-size: 2rem;
         font-weight: 800;
-        letter-spacing: -0.02em;
+        letter-spacing: -0.03em;
         color: __AZUL_ESCURO__;
         animation: qrTextFlow 1.8s ease forwards;
     }
@@ -116,8 +121,8 @@ def render_splash_exclusiva():
     }
     .qr-brand-sub {
         margin-top: 6px;
-        font-size: 0.96rem;
-        font-weight: 600;
+        font-size: 0.98rem;
+        font-weight: 500;
         color: #475569;
         animation: qrTextFlow 2.0s ease forwards;
     }
@@ -146,9 +151,15 @@ if not st.session_state.abertura_vista:
     st.session_state.abertura_vista = True
     st.rerun()
 
-# CSS Mobile-First + Cores do Logo + Trava contra seleção/cópia casual
+# CSS Mobile-First + Plus Jakarta Sans + Cores do Logo + Trava contra seleção/cópia casual
 app_css_tpl = """
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+html, body, .stApp, .stMarkdown, p, h1, h2, h3, h4, h5, h6, li, span, div, button, input, label, select, textarea {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
 .block-container {
     padding-top: 1.1rem !important;
     padding-bottom: 2.8rem !important;
@@ -220,20 +231,24 @@ div.stButton > button[kind="primary"]:hover {
 }
 .kpi-label {
     font-size: 0.72rem;
+    font-weight: 500;
     opacity: 0.75;
     margin-bottom: 2px;
 }
 .kpi-value {
     font-size: 1.02rem;
     font-weight: 700;
+    letter-spacing: -0.01em;
 }
 
 [data-testid="stMetricLabel"] {
     color: __CINZA_TEXTO__;
     font-size: 0.8rem;
+    font-weight: 500;
 }
 [data-testid="stMetricValue"] {
     color: __AZUL_ESCURO__;
+    font-weight: 700;
 }
 
 .winner-tag {
@@ -512,256 +527,3 @@ def render_kpi_row(tempo_txt, pessoa_txt, grupo_txt):
         .replace("__PESSOA__", pessoa_txt)
         .replace("__GRUPO__", grupo_txt),
         unsafe_allow_html=True,
-    )
-
-
-# ==============================================================================
-# VISÃO 2: PÁGINA COMPLETA DO ROLÊ SELECIONADO
-# ==============================================================================
-if st.session_state.destino_ativo is not None:
-    destino = next(
-        (d for d in DESTINOS if d["nome"] == st.session_state.destino_ativo),
-        None,
-    )
-    if destino:
-        nav_col1, nav_col2 = st.columns([1.2, 1.8])
-        nav_col1.button(
-            "← Voltar",
-            key="btn_top_voltar",
-            on_click=voltar_inicio,
-            use_container_width=True,
-        )
-        nav_col2.button(
-            "🏠 QuickRolê! (Início)",
-            key="btn_top_home",
-            on_click=voltar_inicio,
-            use_container_width=True,
-        )
-
-        st.divider()
-
-        custos = calcular_custos(destino, st.session_state.pessoas)
-
-        st.markdown(
-            f"<span class='badge-vibe'>{destino['vibe']}</span>"
-            f"<h2 style='margin:0; color:{AZUL_ESCURO};'>{destino['nome']}</h2>"
-            f"<p style='margin:0 0 12px 0; font-size:0.95rem; opacity:0.9;'>📍 {destino['regiao']} • Via {destino['rodovia']}</p>",
-            unsafe_allow_html=True,
-        )
-
-        render_kpi_row(
-            f"{destino['tempo_horas']:.1f}h ({destino['distancia_km']}km)",
-            f"R$ {custos['por_pessoa']:.0f}",
-            f"{st.session_state.pessoas}x • R$ {custos['total_geral']:.0f}",
-        )
-
-        col_m1, col_m2 = st.columns(2)
-        col_m1.link_button(
-            "🗺️ Abrir no Google Maps",
-            f"https://www.google.com/maps/search/?api=1&query={destino['maps_query']}",
-            use_container_width=True,
-        )
-        col_m2.link_button(
-            "🚙 Ir com Waze",
-            f"https://waze.com/ul?q={destino['maps_query']}&navigate=yes",
-            use_container_width=True,
-        )
-
-        st.markdown(f"### 🗺️ Mapa da Região de {destino['nome']}")
-        df_mapa = pd.DataFrame([
-            {"lat": destino["lat"], "lon": destino["lon"]},
-            {"lat": destino["lat"] + 0.004, "lon": destino["lon"] + 0.003},
-            {"lat": destino["lat"] - 0.003, "lon": destino["lon"] + 0.004},
-            {"lat": destino["lat"] + 0.002, "lon": destino["lon"] - 0.004},
-        ])
-        st.map(df_mapa, zoom=13, use_container_width=True)
-        st.caption(
-            f"Distância total ida e volta: **{custos['km_total']} km** saindo de São Paulo."
-        )
-
-        p_tab1, p_tab2, p_tab3 = st.tabs(
-            ["🏪 Onde Ir & Apoio", "⏱️ Roteiro", "💰 Custos"]
-        )
-
-        with p_tab1:
-            st.markdown(f"#### 🍽️ Restaurantes & Onde Comer em {destino['nome']}")
-            for r in destino["restaurantes"]:
-                st.write(f"• {r}")
-
-            st.markdown("#### 🛒 Mercados & Conveniência")
-            for m in destino["mercados"]:
-                st.write(f"• {m}")
-
-            st.markdown("#### ⛽ Postos de Combustível")
-            for p in destino["postos"]:
-                st.write(f"• {p}")
-
-        with p_tab2:
-            st.markdown(f"#### 🕒 Cronograma Anti-Perrengue em {destino['nome']}")
-            for passo in destino["roteiro"]:
-                st.write(f"• {passo}")
-            st.info(f"💡 **Dica de ouro:** {destino['dica_ouro']}")
-            st.warning(f"⚠️ **Atenção na estrada:** {destino['alerta']}")
-            st.success(f"🌧️ **Plano B (se chover):** {destino['plano_b']}")
-
-        with p_tab3:
-            st.markdown(
-                f"#### 💸 Estimativa para {st.session_state.pessoas} pessoa(s)"
-            )
-            st.write(
-                f"• ⛽ Combustível aprox. ({custos['km_total']} km • média Flex): **R$ {custos['combustivel']:.2f}**\n"
-                f"• 🛣️ Pedágios (ida e volta): **R$ {destino['pedagio_ida_volta']:.2f}**\n"
-                f"• 🅿️ Estacionamento: **R$ {destino['estacionamento']:.2f}**\n"
-                f"• 🍽️ Alimentação + Extras ({st.session_state.pessoas}x): **R$ {(destino['alimentacao_pessoa'] + destino['extra_pessoa']) * st.session_state.pessoas:.2f}**"
-            )
-            st.divider()
-            st.metric(
-                "Total Estimado por Pessoa",
-                f"R$ {custos['por_pessoa']:.2f}",
-                f"Total do grupo: R$ {custos['total_geral']:.2f}",
-            )
-
-        st.divider()
-        st.button(
-            "← Voltar para a Página Inicial",
-            key="btn_bottom_voltar",
-            on_click=voltar_inicio,
-            type="primary",
-            use_container_width=True,
-        )
-
-        st.stop()
-
-
-# ==============================================================================
-# VISÃO 1: TELA INICIAL (LISTA DE ROLÊS E BATALHA)
-# ==============================================================================
-st.markdown(
-    f"<h2 style='margin:0; color:{AZUL_ESCURO};'>🚗 QuickRolê!</h2>",
-    unsafe_allow_html=True,
-)
-st.caption("Bate-volta sem perrengue: tempo real de estrada e custo por pessoa.")
-
-resumo_filtro = (
-    f"⚙️ Ajustar Rolê • {st.session_state.pessoas} pess. • até"
-    f" {st.session_state.tempo_max:.1f}h • R$ {st.session_state.orcamento_max}/pess"
-)
-with st.expander(resumo_filtro, expanded=False):
-    c1, c2 = st.columns(2)
-    c1.number_input("Quantas pessoas?", 1, 6, key="pessoas")
-    c2.slider("Estrada máx. (h)", 1.0, 4.0, step=0.5, key="tempo_max")
-
-    st.slider(
-        "Orçamento máx. por pessoa (R$)", 100, 500, step=25, key="orcamento_max"
-    )
-    st.caption(
-        "⛽ Gasto com combustível estimado pela média de um carro Flex na estrada."
-    )
-
-todas_vibes = sorted(list(set(d["vibe"] for d in DESTINOS)))
-vibe_selecionada = st.pills(
-    "Qual a vibe de hoje?",
-    options=todas_vibes,
-    selection_mode="multi",
-    default=todas_vibes,
-)
-
-vibes_ativas = vibe_selecionada if vibe_selecionada else todas_vibes
-resultados = []
-for d in DESTINOS:
-    c = calcular_custos(d, st.session_state.pessoas)
-    if (
-        d["vibe"] in vibes_ativas
-        and d["tempo_horas"] <= st.session_state.tempo_max
-        and c["por_pessoa"] <= st.session_state.orcamento_max
-    ):
-        entrada = dict(d)
-        entrada.update(c)
-        resultados.append(entrada)
-
-tab1, tab2 = st.tabs(["🧭 Explorar Rolês", "⚔️ Batalha 1x1"])
-
-with tab1:
-    if not resultados:
-        st.warning(
-            "Nenhum rolê coube nesses filtros. Toque em **Ajustar Rolê** lá em cima para ampliar!"
-        )
-    else:
-        st.caption(f"Mostrando **{len(resultados)}** opções dentro do seu perfil:")
-        for item in resultados:
-            with st.container(border=True):
-                st.markdown(
-                    f"<span class='badge-vibe'>{item['vibe']}</span>"
-                    f"<h4 style='margin:0;'>{item['nome']}</h4>"
-                    f"<p style='margin:0; font-size:0.82rem; opacity:0.75;'>📍 {item['regiao']}</p>",
-                    unsafe_allow_html=True,
-                )
-
-                render_kpi_row(
-                    f"{item['tempo_horas']:.1f}h",
-                    f"R$ {item['por_pessoa']:.0f}",
-                    f"{st.session_state.pessoas}x • R$ {item['total_geral']:.0f}",
-                )
-
-                if st.button(
-                    f"Abrir página de {item['nome']} →",
-                    key=f"btn_{item['nome']}",
-                    use_container_width=True,
-                ):
-                    st.session_state.destino_ativo = item["nome"]
-                    st.rerun()
-
-with tab2:
-    nomes = [d["nome"] for d in DESTINOS]
-    col_a, col_b = st.columns(2)
-    esc1 = col_a.selectbox("Opção A", nomes, index=0)
-    esc2 = col_b.selectbox("Opção B", nomes, index=1)
-
-    d1 = next(d for d in DESTINOS if d["nome"] == esc1)
-    d2 = next(d for d in DESTINOS if d["nome"] == esc2)
-    c1 = calcular_custos(d1, st.session_state.pessoas)
-    c2 = calcular_custos(d2, st.session_state.pessoas)
-
-    mais_barato = d1["nome"] if c1["por_pessoa"] < c2["por_pessoa"] else d2["nome"]
-    mais_rapido = d1["nome"] if d1["tempo_horas"] < d2["tempo_horas"] else d2["nome"]
-    st.info(
-        f"🏆 **Mais econômico:** {mais_barato}  \n"
-        f"⚡ **Mais perto:** {mais_rapido}"
-    )
-
-    for titulo, val1, val2, melhor in [
-        (
-            "💸 Custo por pessoa",
-            f"R$ {c1['por_pessoa']:.0f}",
-            f"R$ {c2['por_pessoa']:.0f}",
-            1 if c1["por_pessoa"] < c2["por_pessoa"] else 2,
-        ),
-        (
-            "⏱️ Tempo de estrada",
-            f"{d1['tempo_horas']:.1f}h ({d1['distancia_km']} km)",
-            f"{d2['tempo_horas']:.1f}h ({d2['distancia_km']} km)",
-            1 if d1["tempo_horas"] < d2["tempo_horas"] else 2,
-        ),
-        (
-            "⛽ Combustível aprox. (Flex) + Pedágio",
-            f"R$ {c1['combustivel'] + d1['pedagio_ida_volta']:.0f}",
-            f"R$ {c2['combustivel'] + d2['pedagio_ida_volta']:.0f}",
-            1
-            if (c1["combustivel"] + d1["pedagio_ida_volta"])
-            < (c2["combustivel"] + d2["pedagio_ida_volta"])
-            else 2,
-        ),
-    ]:
-        with st.container(border=True):
-            st.caption(titulo)
-            ca, cb = st.columns(2)
-            ca.markdown(f"**{d1['nome']}**  \n{val1} <span class='winner-tag'>{'✅' if melhor == 1 else ''}</span>", unsafe_allow_html=True)
-            cb.markdown(f"**{d2['nome']}**  \n{val2} <span class='winner-tag'>{'✅' if melhor == 2 else ''}</span>", unsafe_allow_html=True)
-
-    b_col1, b_col2 = st.columns(2)
-    if b_col1.button(f"Ver {d1['nome']} →", key="bat_btn_1", use_container_width=True):
-        st.session_state.destino_ativo = d1["nome"]
-        st.rerun()
-    if b_col2.button(f"Ver {d2['nome']} →", key="bat_btn_2", use_container_width=True):
-        st.session_state.destino_ativo = d2["nome"]
-        st.rerun()
