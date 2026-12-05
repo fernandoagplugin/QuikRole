@@ -2,7 +2,6 @@ import base64
 from pathlib import Path
 import time
 import urllib.parse
-import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -911,9 +910,7 @@ def obter_urls_rota(destino):
             f"&from={orig_lat},{orig_lon}&navigate=yes"
         )
     else:
-        waze_url = (
-            f"https://waze.com/ul?q={dest_query}&navigate=yes"
-        )
+        waze_url = f"https://waze.com/ul?q={dest_query}&navigate=yes"
 
     return gmaps_url, waze_url, origem_desc
 
@@ -947,162 +944,4 @@ def render_mapa_rota_interativo(destino):
           position: absolute;
           top: 10px;
           right: 10px;
-          z-index: 999;
-          background: #FFFFFF;
-          color: #002F6C;
-          border: 1px solid rgba(0,47,108,0.2);
-          border-radius: 8px;
-          padding: 6px 10px;
-          font-size: 12px;
-          font-weight: 700;
-          cursor: pointer;
-          box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-        }}
-      </style>
-    </head>
-    <body>
-      <button class="gps-btn" onclick="usarMeuLocal()">📍 Meu local</button>
-      <div id="map"></div>
-      <script>
-        const origLat = {orig_lat};
-        const origLon = {orig_lon};
-        const destLat = {destino["lat"]};
-        const destLon = {destino["lon"]};
-        const origNome = "{orig_nome}";
-        const destNome = "{destino["nome"]}";
-
-        const map = L.map('map');
-        L.tileLayer('https://{{s}}.tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
-          maxZoom: 18,
-          attribution: '&copy; OpenStreetMap'
-        }}).addTo(map);
-
-        const mOrig = L.circleMarker([origLat, origLon], {{
-          radius: 7,
-          color: '#002F6C',
-          fillColor: '#1BBDF3',
-          fillOpacity: 1,
-          weight: 2.5
-        }}).addTo(map).bindPopup("<b>Origem:</b> " + origNome);
-
-        const mDest = L.circleMarker([destLat, destLon], {{
-          radius: 8,
-          color: '#002F6C',
-          fillColor: '#F59E0B',
-          fillOpacity: 1,
-          weight: 2.5
-        }}).addTo(map).bindPopup("<b>Destino:</b> " + destNome);
-
-        const linha = L.polyline([[origLat, origLon], [destLat, destLon]], {{
-          color: '#002F6C',
-          weight: 3.5,
-          dashArray: '8, 8'
-        }}).addTo(map);
-
-        map.fitBounds(linha.getBounds(), {{ padding: [28, 28] }});
-
-        function usarMeuLocal() {{
-          if (!navigator.geolocation) {{
-            alert("Seu navegador não suporta geolocalização.");
-            return;
-          }}
-          navigator.geolocation.getCurrentPosition(
-            (pos) => {{
-              const lat = pos.coords.latitude.toFixed(6);
-              const lon = pos.coords.longitude.toFixed(6);
-              const url = new URL(window.parent.location.href);
-              url.searchParams.set("qlat", lat);
-              url.searchParams.set("qlon", lon);
-              window.parent.location.href = url.toString();
-            }},
-            () => {{
-              alert("Não foi possível acessar sua localização. Mantendo São Paulo (SP) como partida.");
-            }}
-          );
-        }}
-      </script>
-    </body>
-    </html>
-    """
-    components.html(html_map, height=260)
-
-
-# Captura coordenadas opcionais passadas pela geolocalização do navegador
-qp = st.query_params
-if "qlat" in qp and "qlon" in qp:
-    try:
-        st.session_state.user_lat = float(qp["qlat"])
-        st.session_state.user_lon = float(qp["qlon"])
-    except ValueError:
-        pass
-
-
-# ==============================================================================
-# VISÃO 2: PÁGINA COMPLETA DO ROLÊ SELECIONADO
-# ==============================================================================
-if st.session_state.destino_ativo is not None:
-    destino = next(
-        (d for d in DESTINOS if d["nome"] == st.session_state.destino_ativo),
-        None,
-    )
-    if destino:
-        nav_col1, nav_col2 = st.columns([1.2, 1.8])
-        nav_col1.button(
-            "← Voltar",
-            key="btn_top_voltar",
-            on_click=voltar_inicio,
-            use_container_width=True,
-        )
-        nav_col2.button(
-            "🏠 Quick Role SP",
-            key="btn_top_home",
-            on_click=voltar_inicio,
-            use_container_width=True,
-        )
-
-        st.divider()
-
-        custos = calcular_custos(destino, st.session_state.pessoas)
-        gmaps_url, waze_url, origem_desc = obter_urls_rota(destino)
-
-        st.markdown(
-            f"<span class='badge-vibe'>{destino['vibe']}</span>"
-            f"<h2 style='margin:0; color:{AZUL_ESCURO};'>{destino['nome']}</h2>"
-            f"<p style='margin:0 0 12px 0; font-size:0.95rem; opacity:0.9;'>📍 {destino['regiao']} • Via {destino['rodovia']}</p>",
-            unsafe_allow_html=True,
-        )
-
-        render_kpi_row(
-            f"{destino['tempo_horas']:.1f}h ({destino['distancia_km']}km)",
-            f"R$ {custos['por_pessoa']:.0f}",
-            f"{st.session_state.pessoas}x • R$ {custos['total_geral']:.0f}",
-        )
-
-        st.markdown(f"### 🗺️ Rota até {destino['nome']}")
-        st.caption(
-            f"Partida: **{origem_desc}** • Toque em **📍 Meu local** no mapa para usar seu GPS."
-        )
-        render_mapa_rota_interativo(destino)
-
-        if st.button(
-            "🚗 Iniciar rota",
-            key="btn_iniciar_rota",
-            type="primary",
-            use_container_width=True,
-        ):
-            st.session_state.mostrar_escolha_rota = (
-                not st.session_state.mostrar_escolha_rota
-            )
-
-        if st.session_state.mostrar_escolha_rota:
-            st.caption("Escolha o aplicativo para iniciar a navegação:")
-            col_m1, col_m2 = st.columns(2)
-            col_m1.link_button(
-                "🗺️ Google Maps",
-                gmaps_url,
-                use_container_width=True,
-            )
-            col_m2.link_button(
-                "🚙 Waze",
-                waze_url,
-                use_container_width=True
+          z-index:
