@@ -42,39 +42,32 @@ st.markdown(
         -webkit-touch-callout: none !important;
     }}
 
-    /* Botões de seleção (st.pills) em Azul Escuro */
+    /* --- PÍLULAS (st.pills) em Azul Escuro --- */
     [data-testid="stPills"] button,
     [data-testid="stPills"] [role="button"] {{
         border: 1.5px solid {AZUL_ESCURO} !important;
-        color: {AZUL_ESCURO} !important;
-        background-color: {BRANCO} !important;
         border-radius: 999px !important;
         font-weight: 600 !important;
     }}
+    [data-testid="stPills"] button[aria-pressed="false"],
+    [data-testid="stPills"] [role="button"][aria-pressed="false"] {{
+        background-color: {BRANCO} !important;
+        color: {AZUL_ESCURO} !important;
+    }}
     [data-testid="stPills"] button[aria-pressed="true"],
     [data-testid="stPills"] [role="button"][aria-pressed="true"],
-    [data-testid="stPills"] button[aria-checked="true"],
     [data-testid="stPills"] [data-testid="stBaseButton-pillsActive"] {{
         background-color: {AZUL_ESCURO} !important;
-        color: {BRANCO} !important;
         border-color: {AZUL_ESCURO} !important;
-    }}
-    [data-testid="stPills"] button[aria-pressed="true"] *,
-    [data-testid="stPills"] [data-testid="stBaseButton-pillsActive"] * {{
         color: {BRANCO} !important;
     }}
 
-    /* Abas (st.tabs) com seleção e linha indicadora em Azul Escuro */
-    [data-testid="stTabs"] button[role="tab"] {{
-        color: {CINZA_TEXTO} !important;
-    }}
-    [data-testid="stTabs"] button[role="tab"][aria-selected="true"],
-    [data-testid="stTabs"] button[role="tab"][aria-selected="true"] * {{
+    /* --- ABAS (st.tabs) em Azul Escuro --- */
+    button[data-baseweb="tab"][aria-selected="true"] {{
         color: {AZUL_ESCURO} !important;
         font-weight: 700 !important;
     }}
-    [data-testid="stTabs"] [data-testid="stTabHighlight"],
-    [data-baseweb="tab-highlight"] {{
+    div[data-baseweb="tab-highlight"] {{
         background-color: {AZUL_ESCURO} !important;
     }}
 
@@ -161,17 +154,61 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Bloqueio leve de botão direito e atalhos comuns de cópia
+# Injeção no documento principal para pílulas/abas em Azul Escuro + trava de cópia
 components.html(
-    """
+    f"""
     <script>
     const parentDoc = window.parent.document;
-    parentDoc.addEventListener('contextmenu', event => event.preventDefault());
-    parentDoc.addEventListener('keydown', function(e) {
-        if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C' || e.key === 'u' || e.key === 'U')) {
-            e.preventDefault();
-        }
-    });
+
+    if (!parentDoc.getElementById('quickrole-theme-override')) {{
+        const styleEl = parentDoc.createElement('style');
+        styleEl.id = 'quickrole-theme-override';
+        styleEl.innerHTML = `
+            [data-testid="stPills"] button,
+            [data-testid="stPills"] [role="button"] {{
+                border: 1.5px solid {AZUL_ESCURO} !important;
+                border-radius: 999px !important;
+                font-weight: 600 !important;
+            }}
+            [data-testid="stPills"] button[aria-pressed="false"],
+            [data-testid="stPills"] [role="button"][aria-pressed="false"] {{
+                background-color: {BRANCO} !important;
+                color: {AZUL_ESCURO} !important;
+            }}
+            [data-testid="stPills"] button[aria-pressed="true"],
+            [data-testid="stPills"] [role="button"][aria-pressed="true"],
+            [data-testid="stPills"] [data-testid="stBaseButton-pillsActive"] {{
+                background-color: {AZUL_ESCURO} !important;
+                border-color: {AZUL_ESCURO} !important;
+                color: {BRANCO} !important;
+            }}
+            [data-testid="stPills"] button[aria-pressed="true"] *,
+            [data-testid="stPills"] [role="button"][aria-pressed="true"] *,
+            [data-testid="stPills"] [data-testid="stBaseButton-pillsActive"] * {{
+                color: {BRANCO} !important;
+            }}
+            button[data-baseweb="tab"][aria-selected="true"],
+            button[data-baseweb="tab"][aria-selected="true"] * {{
+                color: {AZUL_ESCURO} !important;
+                font-weight: 700 !important;
+            }}
+            div[data-baseweb="tab-highlight"],
+            [data-testid="stTabHighlight"] {{
+                background-color: {AZUL_ESCURO} !important;
+            }}
+        `;
+        parentDoc.head.appendChild(styleEl);
+    }}
+
+    if (!parentDoc.dataset.quickroleGuardsAttached) {{
+        parentDoc.dataset.quickroleGuardsAttached = 'true';
+        parentDoc.addEventListener('contextmenu', event => event.preventDefault());
+        parentDoc.addEventListener('keydown', function(e) {{
+            if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C' || e.key === 'u' || e.key === 'U')) {{
+                e.preventDefault();
+            }}
+        }});
+    }}
     </script>
     """,
     height=0,
@@ -478,7 +515,7 @@ if st.session_state.destino_ativo is not None:
         ])
         st.map(df_mapa, zoom=13, use_container_width=True)
         st.caption(
-            f"Distância total ida e volta: **{custos['km_total']} km** a partir de São Paulo."
+            f"Distância total ida e volta: **{custos['km_total']} km** saindo de São Paulo."
         )
 
         p_tab1, p_tab2, p_tab3 = st.tabs(
@@ -494,7 +531,7 @@ if st.session_state.destino_ativo is not None:
             for m in destino["mercados"]:
                 st.write(f"• {m}")
 
-            st.markdown("#### ⛽ Postos de Combustível")
+            st.markdown("#### ⛽ Postos de Gasolina")
             for p in destino["postos"]:
                 st.write(f"• {p}")
 
@@ -511,7 +548,7 @@ if st.session_state.destino_ativo is not None:
                 f"#### 💸 Estimativa para {st.session_state.pessoas} pessoa(s)"
             )
             st.write(
-                f"• ⛽ Combustível aprox. ({custos['km_total']} km • média Flex): **R$ {custos['combustivel']:.2f}**\n"
+                f"• ⛽ Gasolina aprox. ({custos['km_total']} km • média Flex): **R$ {custos['combustivel']:.2f}**\n"
                 f"• 🛣️ Pedágios (ida e volta): **R$ {destino['pedagio_ida_volta']:.2f}**\n"
                 f"• 🅿️ Estacionamento: **R$ {destino['estacionamento']:.2f}**\n"
                 f"• 🍽️ Alimentação + Extras ({st.session_state.pessoas}x): **R$ {(destino['alimentacao_pessoa'] + destino['extra_pessoa']) * st.session_state.pessoas:.2f}**"
@@ -657,7 +694,7 @@ with tab2:
             1 if d1["tempo_horas"] < d2["tempo_horas"] else 2,
         ),
         (
-            "⛽ Combustível aprox. (Flex) + Pedágio",
+            "⛽ Gasolina aprox. (Flex) + Pedágio",
             f"R$ {c1['combustivel'] + d1['pedagio_ida_volta']:.0f}",
             f"R$ {c2['combustivel'] + d2['pedagio_ida_volta']:.0f}",
             1
