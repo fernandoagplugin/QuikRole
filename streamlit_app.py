@@ -65,10 +65,12 @@ def render_splash_exclusiva():
             .replace("__OURO_ESTRADA__", OURO_ESTRADA)
         )
 
+    st.markdown(
+        '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">',
+        unsafe_allow_html=True,
+    )
+
     splash_tpl = """
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
     [data-testid="collapsedControl"], #MainMenu, footer, header {display: none !important;}
     .block-container {
@@ -151,14 +153,17 @@ if not st.session_state.abertura_vista:
     st.session_state.abertura_vista = True
     st.rerun()
 
+# Carrega fonte Plus Jakarta Sans sem quebrar o bloco <style>
+st.markdown(
+    '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">',
+    unsafe_allow_html=True,
+)
+
 # CSS Mobile-First + Plus Jakarta Sans + Cores do Logo + Trava contra seleção/cópia casual
 app_css_tpl = """
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 html, body, .stApp, .stMarkdown, p, h1, h2, h3, h4, h5, h6, li, span, div, button, input, label, select, textarea {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 .block-container {
     padding-top: 1.1rem !important;
@@ -173,11 +178,11 @@ footer {visibility: hidden;}
 
 /* Trava de seleção de texto e toque longo (mobile/desktop) */
 body, .stApp, .stMarkdown, p, h1, h2, h3, h4, li, span, div {
-    -webkit-user-select: none !important;
-    -moz-user-select: none !important;
-    -ms-user-select: none !important;
-    user-select: none !important;
-    -webkit-touch-callout: none !important;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
 }
 
 /* Badge de Vibe em Azul Água com fonte branca */
@@ -187,33 +192,33 @@ body, .stApp, .stMarkdown, p, h1, h2, h3, h4, li, span, div {
     font-weight: 600;
     padding: 3px 10px;
     border-radius: 999px;
-    background-color: __AZUL_AGUA__ !important;
-    color: __BRANCO__ !important;
+    background-color: __AZUL_AGUA__;
+    color: __BRANCO__;
     margin-bottom: 4px;
 }
 
 /* Botões secundários (topo e cards) em Azul Água com fonte branca */
 div[data-testid="stVerticalBlock"] button[kind="secondary"] {
-    background-color: __AZUL_AGUA__ !important;
-    color: __BRANCO__ !important;
-    border: none !important;
-    font-weight: 600 !important;
+    background-color: __AZUL_AGUA__;
+    color: __BRANCO__;
+    border: none;
+    font-weight: 600;
 }
 div[data-testid="stVerticalBlock"] button[kind="secondary"]:hover {
-    background-color: #18a9d9 !important;
-    color: __BRANCO__ !important;
+    background-color: #18a9d9;
+    color: __BRANCO__;
 }
 
 /* Botão primário (rodapé) em Azul Escuro com fonte branca */
 div.stButton > button[kind="primary"] {
-    background-color: __AZUL_ESCURO__ !important;
-    color: __BRANCO__ !important;
-    border: none !important;
-    font-weight: 600 !important;
+    background-color: __AZUL_ESCURO__;
+    color: __BRANCO__;
+    border: none;
+    font-weight: 600;
 }
 div.stButton > button[kind="primary"]:hover {
-    background-color: #002151 !important;
-    color: __BRANCO__ !important;
+    background-color: #002151;
+    color: __BRANCO__;
 }
 
 .kpi-row {
@@ -658,7 +663,7 @@ st.markdown(
 st.caption("Bate-volta sem perrengue: tempo real de estrada e custo por pessoa.")
 
 resumo_filtro = (
-    f"⚙️ Ajustar Rolê • {st.session_state.pessoas} pess. • até"
+    f"Ajustar Rolê • {st.session_state.pessoas} pess. • até"
     f" {st.session_state.tempo_max:.1f}h • R$ {st.session_state.orcamento_max}/pess"
 )
 with st.expander(resumo_filtro, expanded=False):
@@ -731,3 +736,58 @@ with tab2:
     col_a, col_b = st.columns(2)
     esc1 = col_a.selectbox("Opção A", nomes, index=0)
     esc2 = col_b.selectbox("Opção B", nomes, index=1)
+
+    d1 = next(d for d in DESTINOS if d["nome"] == esc1)
+    d2 = next(d for d in DESTINOS if d["nome"] == esc2)
+    c1 = calcular_custos(d1, st.session_state.pessoas)
+    c2 = calcular_custos(d2, st.session_state.pessoas)
+
+    mais_barato = d1["nome"] if c1["por_pessoa"] < c2["por_pessoa"] else d2["nome"]
+    mais_rapido = d1["nome"] if d1["tempo_horas"] < d2["tempo_horas"] else d2["nome"]
+    st.info(
+        f"🏆 **Mais económico:** {mais_barato}  \n"
+        f"⚡ **Mais perto:** {mais_rapido}"
+    )
+
+    for titulo, val1, val2, melhor in [
+        (
+            "💸 Custo por pessoa",
+            f"R$ {c1['por_pessoa']:.0f}",
+            f"R$ {c2['por_pessoa']:.0f}",
+            1 if c1["por_pessoa"] < c2["por_pessoa"] else 2,
+        ),
+        (
+            "⏱️ Tempo de estrada",
+            f"{d1['tempo_horas']:.1f}h ({d1['distancia_km']} km)",
+            f"{d2['tempo_horas']:.1f}h ({d2['distancia_km']} km)",
+            1 if d1["tempo_horas"] < d2["tempo_horas"] else 2,
+        ),
+        (
+            "⛽ Combustível aprox. (Flex) + Pedágio",
+            f"R$ {c1['combustivel'] + d1['pedagio_ida_volta']:.0f}",
+            f"R$ {c2['combustivel'] + d2['pedagio_ida_volta']:.0f}",
+            1
+            if (c1["combustivel"] + d1["pedagio_ida_volta"])
+            < (c2["combustivel"] + d2["pedagio_ida_volta"])
+            else 2,
+        ),
+    ]:
+        with st.container(border=True):
+            st.caption(titulo)
+            ca, cb = st.columns(2)
+            ca.markdown(
+                f"**{d1['nome']}**  \n{val1} <span class='winner-tag'>{'✅' if melhor == 1 else ''}</span>",
+                unsafe_allow_html=True,
+            )
+            cb.markdown(
+                f"**{d2['nome']}**  \n{val2} <span class='winner-tag'>{'✅' if melhor == 2 else ''}</span>",
+                unsafe_allow_html=True,
+            )
+
+    b_col1, b_col2 = st.columns(2)
+    if b_col1.button(f"Ver {d1['nome']} →", key="bat_btn_1", use_container_width=True):
+        st.session_state.destino_ativo = d1["nome"]
+        st.rerun()
+    if b_col2.button(f"Ver {d2['nome']} →", key="bat_btn_2", use_container_width=True):
+        st.session_state.destino_ativo = d2["nome"]
+        st.rerun()
