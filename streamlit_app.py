@@ -13,7 +13,7 @@ st.set_page_config(
 AZUL_ESCURO = "#002F6C"
 AZUL_AGUA = "#1BBDF3"
 BRANCO = "#FFFFFF"
-CINZA_TEXTO = "rgba(0, 0, 0, 0.75)"
+CINZA_TEXTO = "rgba(0, 0, 0, 0.78)"
 
 # Parâmetro padrão realista: média de carro Flex na estrada (R$/km)
 CUSTO_KM_FLEX = 0.52
@@ -42,62 +42,76 @@ st.markdown(
         -webkit-touch-callout: none !important;
     }}
 
-    /* Pílulas de seleção (st.pills) em Azul Escuro */
-    div[data-testid="stPills"] button {{
-        border-color: {AZUL_ESCURO} !important;
+    /* Botões de seleção (st.pills) em Azul Escuro */
+    [data-testid="stPills"] button,
+    [data-testid="stPills"] [role="button"] {{
+        border: 1.5px solid {AZUL_ESCURO} !important;
         color: {AZUL_ESCURO} !important;
         background-color: {BRANCO} !important;
         border-radius: 999px !important;
         font-weight: 600 !important;
     }}
-    div[data-testid="stPills"] button[aria-pressed="true"] {{
+    [data-testid="stPills"] button[aria-pressed="true"],
+    [data-testid="stPills"] [role="button"][aria-pressed="true"],
+    [data-testid="stPills"] button[aria-checked="true"],
+    [data-testid="stPills"] [data-testid="stBaseButton-pillsActive"] {{
         background-color: {AZUL_ESCURO} !important;
         color: {BRANCO} !important;
         border-color: {AZUL_ESCURO} !important;
     }}
-    div[data-testid="stPills"] button:hover {{
-        border-color: {AZUL_ESCURO} !important;
+    [data-testid="stPills"] button[aria-pressed="true"] *,
+    [data-testid="stPills"] [data-testid="stBaseButton-pillsActive"] * {{
+        color: {BRANCO} !important;
     }}
 
-    /* Abas (st.tabs) com destaque em Azul Escuro */
-    button[data-baseweb="tab"][aria-selected="true"] {{
+    /* Abas (st.tabs) com seleção e linha indicadora em Azul Escuro */
+    [data-testid="stTabs"] button[role="tab"] {{
+        color: {CINZA_TEXTO} !important;
+    }}
+    [data-testid="stTabs"] button[role="tab"][aria-selected="true"],
+    [data-testid="stTabs"] button[role="tab"][aria-selected="true"] * {{
         color: {AZUL_ESCURO} !important;
         font-weight: 700 !important;
     }}
-    div[data-baseweb="tab-highlight"] {{
+    [data-testid="stTabs"] [data-testid="stTabHighlight"],
+    [data-baseweb="tab-highlight"] {{
         background-color: {AZUL_ESCURO} !important;
     }}
 
+    /* Badge de Vibe em Azul Água com fonte branca */
     .badge-vibe {{
         display: inline-block;
         font-size: 0.75rem;
         font-weight: 600;
         padding: 3px 10px;
         border-radius: 999px;
-        background-color: {AZUL_AGUA};
-        color: {BRANCO};
+        background-color: {AZUL_AGUA} !important;
+        color: {BRANCO} !important;
         margin-bottom: 4px;
     }}
 
+    /* Botões secundários (topo e cards) em Azul Água com fonte branca */
     div[data-testid="stVerticalBlock"] button[kind="secondary"] {{
-        background-color: {AZUL_AGUA};
-        color: {BRANCO};
-        border: none;
+        background-color: {AZUL_AGUA} !important;
+        color: {BRANCO} !important;
+        border: none !important;
+        font-weight: 600 !important;
     }}
     div[data-testid="stVerticalBlock"] button[kind="secondary"]:hover {{
-        background-color: #18a9d9;
-        color: {BRANCO};
+        background-color: #18a9d9 !important;
+        color: {BRANCO} !important;
     }}
 
+    /* Botão primário (rodapé) em Azul Escuro com fonte branca */
     div.stButton > button[kind="primary"] {{
-        background-color: {AZUL_ESCURO};
-        color: {BRANCO};
-        border: none;
-        font-weight: 600;
+        background-color: {AZUL_ESCURO} !important;
+        color: {BRANCO} !important;
+        border: none !important;
+        font-weight: 600 !important;
     }}
     div.stButton > button[kind="primary"]:hover {{
-        background-color: #002151;
-        color: {BRANCO};
+        background-color: #002151 !important;
+        color: {BRANCO} !important;
     }}
 
     .kpi-row {{
@@ -413,11 +427,13 @@ if st.session_state.destino_ativo is not None:
         st.divider()
 
         custos = calcular_custos(destino, st.session_state.pessoas)
+        regiao_texto = destino["regiao"]
+        rodovia_texto = destino["rodovia"]
 
         st.markdown(
             f"<span class='badge-vibe'>{destino['vibe']}</span>"
             f"<h2 style='margin:0; color:{AZUL_ESCURO};'>{destino['nome']}</h2>"
-            f"<p style='margin:0 0 12px 0; font-size:0.95rem; opacity:0.9;'>📍 {destino['regiao']} • Via {destino['rodovia']}</p>",
+            f"<p style='margin:0 0 12px 0; font-size:0.95rem; opacity:0.9;'>📍 {regiao_texto} • Via {rodovia_texto}</p>",
             unsafe_allow_html=True,
         )
 
@@ -496,7 +512,7 @@ if st.session_state.destino_ativo is not None:
             )
             st.write(
                 f"• ⛽ Combustível aprox. ({custos['km_total']} km • média Flex): **R$ {custos['combustivel']:.2f}**\n"
-                f"• 🛣️ Portagens / Pedágios (ida e volta): **R$ {destino['pedagio_ida_volta']:.2f}**\n"
+                f"• 🛣️ Pedágios (ida e volta): **R$ {destino['pedagio_ida_volta']:.2f}**\n"
                 f"• 🅿️ Estacionamento: **R$ {destino['estacionamento']:.2f}**\n"
                 f"• 🍽️ Alimentação + Extras ({st.session_state.pessoas}x): **R$ {(destino['alimentacao_pessoa'] + destino['extra_pessoa']) * st.session_state.pessoas:.2f}**"
             )
@@ -568,10 +584,10 @@ tab1, tab2 = st.tabs(["🧭 Explorar Rolês", "⚔️ Batalha 1x1"])
 with tab1:
     if not resultados:
         st.warning(
-            "Nenhum rolê coube nesses filtros. Toca em **Ajustar Rolê** lá em cima para ampliar!"
+            "Nenhum rolê coube nesses filtros. Toque em **Ajustar Rolê** lá em cima para ampliar!"
         )
     else:
-        st.caption(f"A mostrar **{len(resultados)}** opções dentro do teu perfil:")
+        st.caption(f"Mostrando **{len(resultados)}** opções dentro do seu perfil:")
         for item in resultados:
             with st.container(border=True):
                 st.markdown(
@@ -623,7 +639,7 @@ with tab2:
     mais_barato = d1["nome"] if c1["por_pessoa"] < c2["por_pessoa"] else d2["nome"]
     mais_rapido = d1["nome"] if d1["tempo_horas"] < d2["tempo_horas"] else d2["nome"]
     st.info(
-        f"🏆 **Mais económico:** {mais_barato}  \n"
+        f"🏆 **Mais econômico:** {mais_barato}  \n"
         f"⚡ **Mais perto:** {mais_rapido}"
     )
 
