@@ -729,4 +729,587 @@ DESTINOS = [
         "vibe": "Gastronomia",
         "distancia_km": 130,
         "tempo_horas": 2.0,
-        "pedagio_ida_volta": 42.0
+        "pedagio_ida_volta": 42.00,
+        "estacionamento": 15.00,
+        "alimentacao_pessoa": 95.00,
+        "extra_pessoa": 30.00,
+        "rodovia": "Bandeirantes + SP-340",
+        "lat": -22.6322,
+        "lon": -47.0564,
+        "maps_query": "Holambra+SP",
+        "alerta": "Movimento alto nos fins de semana em campos de flores e restaurantes.",
+        "dica_ouro": "Chegue de manhã para fotos e almoce fora do horário de pico.",
+        "plano_b": "Confeitarias holandesas, restaurantes e lojas cobertas no centro.",
+        "restaurantes": [
+            "Restaurante Casa Bela (culinária holandesa e pratos variados)",
+            "Zoet en Zout (café e gastronomia típica)",
+            "Restaurantes na Rua Dória Vasconcelos",
+        ],
+        "mercados": [
+            "Empórios e lojas de flores/plantas na cidade",
+            "Mercados no centro de Holambra",
+        ],
+        "postos": [
+            "Postos na Rod. dos Bandeirantes",
+            "Postos no acesso pela SP-340 / SP-107",
+        ],
+        "roteiro": [
+            "07h30 • Saída de SP pela Bandeirantes",
+            "09h30 • Chegada e visita aos campos de flores",
+            "12h30 • Almoço típico em Holambra",
+            "14h30 • Passeio no Deck do Amor e compras",
+            "16h30 • Retorno para São Paulo",
+        ],
+    },
+    {
+        "nome": "Paranapiacaba",
+        "regiao": "ABC • Serra do Mar",
+        "vibe": "Trilha & Cultura",
+        "distancia_km": 60,
+        "tempo_horas": 1.2,
+        "pedagio_ida_volta": 0.00,
+        "estacionamento": 25.00,
+        "alimentacao_pessoa": 65.00,
+        "extra_pessoa": 40.00,
+        "rodovia": "Anchieta + Índio Tibiriçá",
+        "lat": -23.7775,
+        "lon": -46.3008,
+        "maps_query": "Paranapiacaba+Santo+Andre",
+        "alerta": "Neblina densa após 14h; leve corta-vento mesmo no verão.",
+        "dica_ouro": "Zero pedágio! Trilhas na mata exigem monitor local na entrada.",
+        "plano_b": "Museu Castelo, Clube Lyra-Serrano e cafés históricos.",
+        "restaurantes": [
+            "Bar da Zilda (comida caseira tradicional na parte baixa)",
+            "Estação Cavina (ambiente histórico e pratos típicos)",
+            "Cafés com doces de cambuci na rua principal",
+        ],
+        "mercados": [
+            "Mercearias pequenas na vila (leve dinheiro/Pix, sinal oscila)",
+            "Mercados maiores apenas em Rio Grande da Serra (15 min antes)",
+        ],
+        "postos": [
+            "Não há posto dentro da vila — abasteça na Rod. Índio Tibiriçá ou em Rio Grande da Serra"
+        ],
+        "roteiro": [
+            "08h00 • Saída de SP",
+            "09h15 • Café da manhã na vila inglesa",
+            "10h00 • Trilha guiada ou tour ferroviário",
+            "13h00 • Almoço caseiro na vila",
+            "15h30 • Fotos na passarela e retorno",
+        ],
+    },
+    {
+        "nome": "Embu das Artes",
+        "regiao": "Região Metropolitana • Oeste",
+        "vibe": "Trilha & Cultura",
+        "distancia_km": 32,
+        "tempo_horas": 0.8,
+        "pedagio_ida_volta": 0.00,
+        "estacionamento": 20.00,
+        "alimentacao_pessoa": 75.00,
+        "extra_pessoa": 25.00,
+        "rodovia": "Régis Bittencourt (BR-116)",
+        "lat": -23.6489,
+        "lon": -46.8522,
+        "maps_query": "Embu+das+Artes+SP",
+        "alerta": "Trânsito intenso na Régis Bittencourt nos fins de semana.",
+        "dica_ouro": "Ideal para meio período ou bate-volta curto sem pedágio.",
+        "plano_b": "Feira de artes, galerias e restaurantes no centro histórico.",
+        "restaurantes": [
+            "Restaurantes no Largo dos Jesuítas e ruas ao redor",
+            "Cafés e docerias no centro",
+        ],
+        "mercados": [
+            "Mercados e conveniências ao longo da via de acesso",
+        ],
+        "postos": [
+            "Postos na Rod. Régis Bittencourt",
+        ],
+        "roteiro": [
+            "09h00 • Saída de SP",
+            "09h50 • Chegada ao centro histórico",
+            "10h30 • Passeio pelas feiras, ateliês e museus",
+            "12h30 • Almoço na cidade",
+            "15h30 • Retorno para São Paulo",
+        ],
+    },
+]
+
+
+def voltar_inicio():
+    st.session_state.destino_ativo = None
+    st.session_state.mostrar_escolha_rota = False
+
+
+def calcular_custos(d, pessoas):
+    km_total = d["distancia_km"] * 2
+    combustivel = km_total * CUSTO_KM_FLEX
+    fixo_carro = combustivel + d["pedagio_ida_volta"] + d["estacionamento"]
+    variavel_total = (d["alimentacao_pessoa"] + d["extra_pessoa"]) * pessoas
+    total_geral = fixo_carro + variavel_total
+    por_pessoa = total_geral / pessoas
+    return {
+        "km_total": km_total,
+        "combustivel": combustivel,
+        "total_geral": total_geral,
+        "por_pessoa": por_pessoa,
+    }
+
+
+def render_kpi_row(tempo_txt, pessoa_txt, grupo_txt):
+    kpi_tpl = """
+    <div class="kpi-row">
+        <div class="kpi-box">
+            <div class="kpi-label">⏱️ Estrada</div>
+            <div class="kpi-value">__TEMPO__</div>
+        </div>
+        <div class="kpi-box">
+            <div class="kpi-label">💸 Por pessoa</div>
+            <div class="kpi-value">__PESSOA__</div>
+        </div>
+        <div class="kpi-box">
+            <div class="kpi-label">👥 Grupo</div>
+            <div class="kpi-value">__GRUPO__</div>
+        </div>
+    </div>
+    """
+    st.markdown(
+        kpi_tpl.replace("__TEMPO__", tempo_txt)
+        .replace("__PESSOA__", pessoa_txt)
+        .replace("__GRUPO__", grupo_txt),
+        unsafe_allow_html=True,
+    )
+
+
+def obter_urls_rota(destino):
+    tem_gps = (
+        st.session_state.user_lat is not None
+        and st.session_state.user_lon is not None
+    )
+    if tem_gps:
+        orig_lat = st.session_state.user_lat
+        orig_lon = st.session_state.user_lon
+        origem_desc = "Sua localização atual"
+    else:
+        orig_lat = ORIGEM_SP_LAT
+        orig_lon = ORIGEM_SP_LON
+        origem_desc = ORIGEM_SP_LABEL
+
+    dest_coords = f"{destino['lat']},{destino['lon']}"
+    dest_query = urllib.parse.quote(destino["maps_query"])
+
+    gmaps_url = (
+        "https://www.google.com/maps/dir/?api=1"
+        f"&origin={orig_lat},{orig_lon}"
+        f"&destination={dest_coords}"
+        "&travelmode=driving"
+    )
+    if tem_gps:
+        waze_url = (
+            f"https://waze.com/ul?ll={destino['lat']},{destino['lon']}"
+            f"&from={orig_lat},{orig_lon}&navigate=yes"
+        )
+    else:
+        waze_url = f"https://waze.com/ul?q={dest_query}&navigate=yes"
+
+    return gmaps_url, waze_url, origem_desc
+
+
+def render_mapa_rota_interativo(destino):
+    tem_gps = (
+        st.session_state.user_lat is not None
+        and st.session_state.user_lon is not None
+    )
+    orig_lat = st.session_state.user_lat if tem_gps else ORIGEM_SP_LAT
+    orig_lon = st.session_state.user_lon if tem_gps else ORIGEM_SP_LON
+    orig_nome = "Você (GPS)" if tem_gps else "São Paulo (SP)"
+
+    map_tpl = """
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+      <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+      <style>
+        html, body, #map {
+          height: 100%;
+          width: 100%;
+          margin: 0;
+          padding: 0;
+          border-radius: 12px;
+          font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .gps-btn {
+          position: absolute;
+          top: 10px;
+          right: 10px;
+          z-index: 999;
+          background: #FFFFFF;
+          color: #002F6C;
+          border: 1px solid rgba(0,47,108,0.2);
+          border-radius: 8px;
+          padding: 6px 10px;
+          font-size: 12px;
+          font-weight: 700;
+          cursor: pointer;
+          box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        }
+      </style>
+    </head>
+    <body>
+      <button class="gps-btn" onclick="usarMeuLocal()">📍 Meu local</button>
+      <div id="map"></div>
+      <script>
+        const origLat = __ORIG_LAT__;
+        const origLon = __ORIG_LON__;
+        const destLat = __DEST_LAT__;
+        const destLon = __DEST_LON__;
+        const origNome = "__ORIG_NOME__";
+        const destNome = "__DEST_NOME__";
+
+        const map = L.map('map');
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 18,
+          attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
+
+        L.circleMarker([origLat, origLon], {
+          radius: 7,
+          color: '#002F6C',
+          fillColor: '#1BBDF3',
+          fillOpacity: 1,
+          weight: 2.5
+        }).addTo(map).bindPopup("<b>Origem:</b> " + origNome);
+
+        L.circleMarker([destLat, destLon], {
+          radius: 8,
+          color: '#002F6C',
+          fillColor: '#F59E0B',
+          fillOpacity: 1,
+          weight: 2.5
+        }).addTo(map).bindPopup("<b>Destino:</b> " + destNome);
+
+        const linha = L.polyline([[origLat, origLon], [destLat, destLon]], {
+          color: '#002F6C',
+          weight: 3.5,
+          dashArray: '8, 8'
+        }).addTo(map);
+
+        map.fitBounds(linha.getBounds(), { padding: [28, 28] });
+
+        function usarMeuLocal() {
+          if (!navigator.geolocation) {
+            alert("Seu navegador não suporta geolocalização.");
+            return;
+          }
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              const lat = pos.coords.latitude.toFixed(6);
+              const lon = pos.coords.longitude.toFixed(6);
+              const url = new URL(window.parent.location.href);
+              url.searchParams.set("qlat", lat);
+              url.searchParams.set("qlon", lon);
+              window.parent.location.href = url.toString();
+            },
+            () => {
+              alert("Não foi possível acessar sua localização. Mantendo São Paulo (SP) como partida.");
+            }
+          );
+        }
+      </script>
+    </body>
+    </html>
+    """
+    html_map = (
+        map_tpl.replace("__ORIG_LAT__", str(orig_lat))
+        .replace("__ORIG_LON__", str(orig_lon))
+        .replace("__DEST_LAT__", str(destino["lat"]))
+        .replace("__DEST_LON__", str(destino["lon"]))
+        .replace("__ORIG_NOME__", orig_nome.replace('"', ""))
+        .replace("__DEST_NOME__", destino["nome"].replace('"', ""))
+    )
+    components.html(html_map, height=260)
+
+
+# Captura coordenadas opcionais passadas pela geolocalização do navegador
+qp = st.query_params
+if "qlat" in qp and "qlon" in qp:
+    try:
+        st.session_state.user_lat = float(qp["qlat"])
+        st.session_state.user_lon = float(qp["qlon"])
+    except ValueError:
+        pass
+
+
+# ==============================================================================
+# VISÃO 2: PÁGINA COMPLETA DO ROLÊ SELECIONADO
+# ==============================================================================
+if st.session_state.destino_ativo is not None:
+    destino = next(
+        (d for d in DESTINOS if d["nome"] == st.session_state.destino_ativo),
+        None,
+    )
+    if destino:
+        nav_col1, nav_col2 = st.columns([1.2, 1.8])
+        nav_col1.button(
+            "← Voltar",
+            key="btn_top_voltar",
+            on_click=voltar_inicio,
+            use_container_width=True,
+        )
+        nav_col2.button(
+            "🏠 Quick Role SP",
+            key="btn_top_home",
+            on_click=voltar_inicio,
+            use_container_width=True,
+        )
+
+        st.divider()
+
+        custos = calcular_custos(destino, st.session_state.pessoas)
+        gmaps_url, waze_url, origem_desc = obter_urls_rota(destino)
+
+        st.markdown(
+            f"<span class='badge-vibe'>{destino['vibe']}</span>"
+            f"<h2 style='margin:0; color:{AZUL_ESCURO};'>{destino['nome']}</h2>"
+            f"<p style='margin:0 0 12px 0; font-size:0.95rem; opacity:0.9;'>📍 {destino['regiao']} • Via {destino['rodovia']}</p>",
+            unsafe_allow_html=True,
+        )
+
+        render_kpi_row(
+            f"{destino['tempo_horas']:.1f}h ({destino['distancia_km']}km)",
+            f"R$ {custos['por_pessoa']:.0f}",
+            f"{st.session_state.pessoas}x • R$ {custos['total_geral']:.0f}",
+        )
+
+        st.markdown(f"### 🗺️ Rota até {destino['nome']}")
+        st.caption(
+            f"Partida: **{origem_desc}** • Toque em **📍 Meu local** no mapa para usar seu GPS."
+        )
+        render_mapa_rota_interativo(destino)
+
+        if st.button(
+            "🚗 Iniciar rota",
+            key="btn_iniciar_rota",
+            type="primary",
+            use_container_width=True,
+        ):
+            st.session_state.mostrar_escolha_rota = (
+                not st.session_state.mostrar_escolha_rota
+            )
+
+        if st.session_state.mostrar_escolha_rota:
+            st.caption("Escolha o aplicativo para iniciar a navegação:")
+            col_m1, col_m2 = st.columns(2)
+            col_m1.link_button(
+                "🗺️ Google Maps",
+                gmaps_url,
+                use_container_width=True,
+            )
+            col_m2.link_button(
+                "🚙 Waze",
+                waze_url,
+                use_container_width=True,
+            )
+
+        p_tab1, p_tab2, p_tab3 = st.tabs(
+            ["🏪 Onde Ir & Apoio", "⏱️ Roteiro", "💰 Custos"]
+        )
+
+        with p_tab1:
+            st.markdown(f"#### 🍽️ Restaurantes & Onde Comer em {destino['nome']}")
+            for r in destino["restaurantes"]:
+                st.write(f"• {r}")
+
+            st.markdown("#### 🛒 Mercados & Conveniência")
+            for m in destino["mercados"]:
+                st.write(f"• {m}")
+
+            st.markdown("#### ⛽ Postos de Combustível")
+            for p in destino["postos"]:
+                st.write(f"• {p}")
+
+        with p_tab2:
+            st.markdown(f"#### 🕒 Cronograma Anti-Perrengue em {destino['nome']}")
+            for passo in destino["roteiro"]:
+                st.write(f"• {passo}")
+            st.info(f"💡 **Dica de ouro:** {destino['dica_ouro']}")
+            st.warning(f"⚠️ **Atenção na estrada:** {destino['alerta']}")
+            st.success(f"🌧️ **Plano B (se chover):** {destino['plano_b']}")
+
+        with p_tab3:
+            st.markdown(
+                f"#### 💸 Estimativa para {st.session_state.pessoas} pessoa(s)"
+            )
+            st.write(
+                f"• ⛽ Combustível aprox. ({custos['km_total']} km • média Flex): **R$ {custos['combustivel']:.2f}**\n"
+                f"• 🛣️ Pedágios (ida e volta): **R$ {destino['pedagio_ida_volta']:.2f}**\n"
+                f"• 🅿️ Estacionamento: **R$ {destino['estacionamento']:.2f}**\n"
+                f"• 🍽️ Alimentação + Extras ({st.session_state.pessoas}x): **R$ {(destino['alimentacao_pessoa'] + destino['extra_pessoa']) * st.session_state.pessoas:.2f}**"
+            )
+            st.divider()
+            st.metric(
+                "Total Estimado por Pessoa",
+                f"R$ {custos['por_pessoa']:.2f}",
+                f"Total do grupo: R$ {custos['total_geral']:.2f}",
+            )
+
+        st.divider()
+        st.button(
+            "← Voltar para a Página Inicial",
+            key="btn_bottom_voltar",
+            on_click=voltar_inicio,
+            type="primary",
+            use_container_width=True,
+        )
+
+        st.stop()
+
+
+# ==============================================================================
+# VISÃO 1: TELA INICIAL (LISTA DE ROLÊS E BATALHA)
+# ==============================================================================
+st.markdown(
+    f"<h2 style='margin:0; color:{AZUL_ESCURO};'>🚗 Quick Role SP</h2>",
+    unsafe_allow_html=True,
+)
+st.caption("Bate-volta saindo de São Paulo (capital): distância, tempo de estrada e custo por pessoa.")
+
+resumo_filtro = (
+    f"Ajustar Rolê • {st.session_state.pessoas} pess. • até {st.session_state.distancia_max} km • "
+    f"até {st.session_state.tempo_max:.1f}h • R$ {st.session_state.orcamento_max}/pess"
+)
+with st.expander(resumo_filtro, expanded=False):
+    c1, c2 = st.columns(2)
+    c1.number_input("Quantas pessoas?", 1, 6, key="pessoas")
+    c2.slider("Distância máx. de ida (km)", 30, 350, step=10, key="distancia_max")
+
+    c3, c4 = st.columns(2)
+    c3.slider("Estrada máx. (h)", 0.5, 4.5, step=0.5, key="tempo_max")
+    c4.slider("Orçamento máx./pess (R$)", 100, 800, step=25, key="orcamento_max")
+
+    st.caption(
+        "⛽ Saídas de SP capital • Custos fixos do carro (combustível Flex, pedágio e estacionamento) divididos pelo grupo."
+    )
+
+todas_vibes = sorted(list(set(d["vibe"] for d in DESTINOS)))
+vibe_selecionada = st.pills(
+    "Qual a vibe de hoje?",
+    options=todas_vibes,
+    selection_mode="multi",
+    default=todas_vibes,
+)
+
+vibes_ativas = vibe_selecionada if vibe_selecionada else todas_vibes
+resultados = []
+for d in DESTINOS:
+    c = calcular_custos(d, st.session_state.pessoas)
+    if (
+        d["vibe"] in vibes_ativas
+        and d["distancia_km"] <= st.session_state.distancia_max
+        and d["tempo_horas"] <= st.session_state.tempo_max
+        and c["por_pessoa"] <= st.session_state.orcamento_max
+    ):
+        entrada = dict(d)
+        entrada.update(c)
+        resultados.append(entrada)
+
+tab1, tab2 = st.tabs(["🧭 Explorar Rolês", "⚔️ Batalha 1x1"])
+
+with tab1:
+    if not resultados:
+        st.warning(
+            "Nenhum rolê coube nesses filtros. Abra **Ajustar Rolê** para ampliar distância (km), tempo ou orçamento."
+        )
+    else:
+        st.caption(
+            f"Mostrando **{len(resultados)}** opções saindo de SP até **{st.session_state.distancia_max} km** e **R$ {st.session_state.orcamento_max}/pessoa**:"
+        )
+
+        for item in resultados:
+            with st.container(border=True):
+                st.markdown(
+                    f"<span class='badge-vibe'>{item['vibe']}</span>"
+                    f"<h4 style='margin:0;'>{item['nome']}</h4>"
+                    f"<p style='margin:0; font-size:0.82rem; opacity:0.75;'>📍 {item['regiao']} • {item['distancia_km']} km</p>",
+                    unsafe_allow_html=True,
+                )
+
+                render_kpi_row(
+                    f"{item['tempo_horas']:.1f}h ({item['distancia_km']}km)",
+                    f"R$ {item['por_pessoa']:.0f}",
+                    f"{st.session_state.pessoas}x • R$ {item['total_geral']:.0f}",
+                )
+
+                if st.button(
+                    f"Abrir página de {item['nome']} →",
+                    key=f"btn_{item['nome']}",
+                    use_container_width=True,
+                ):
+                    st.session_state.destino_ativo = item["nome"]
+                    st.session_state.mostrar_escolha_rota = False
+                    st.rerun()
+
+with tab2:
+    nomes = [d["nome"] for d in DESTINOS]
+    col_a, col_b = st.columns(2)
+    esc1 = col_a.selectbox("Opção A", nomes, index=0)
+    esc2 = col_b.selectbox("Opção B", nomes, index=4)
+
+    d1 = next(d for d in DESTINOS if d["nome"] == esc1)
+    d2 = next(d for d in DESTINOS if d["nome"] == esc2)
+    c1 = calcular_custos(d1, st.session_state.pessoas)
+    c2 = calcular_custos(d2, st.session_state.pessoas)
+
+    mais_barato = d1["nome"] if c1["por_pessoa"] < c2["por_pessoa"] else d2["nome"]
+    mais_rapido = d1["nome"] if d1["tempo_horas"] < d2["tempo_horas"] else d2["nome"]
+    st.info(
+        f"🏆 **Mais econômico:** {mais_barato}  \n"
+        f"⚡ **Mais perto:** {mais_rapido}"
+    )
+
+    for titulo, val1, val2, melhor in [
+        (
+            "💸 Custo por pessoa",
+            f"R$ {c1['por_pessoa']:.0f}",
+            f"R$ {c2['por_pessoa']:.0f}",
+            1 if c1["por_pessoa"] < c2["por_pessoa"] else 2,
+        ),
+        (
+            "⏱️ Tempo de estrada",
+            f"{d1['tempo_horas']:.1f}h ({d1['distancia_km']} km)",
+            f"{d2['tempo_horas']:.1f}h ({d2['distancia_km']} km)",
+            1 if d1["tempo_horas"] < d2["tempo_horas"] else 2,
+        ),
+        (
+            "⛽ Combustível aprox. (Flex) + Pedágio",
+            f"R$ {c1['combustivel'] + d1['pedagio_ida_volta']:.0f}",
+            f"R$ {c2['combustivel'] + d2['pedagio_ida_volta']:.0f}",
+            1
+            if (c1["combustivel"] + d1["pedagio_ida_volta"])
+            < (c2["combustivel"] + d2["pedagio_ida_volta"])
+            else 2,
+        ),
+    ]:
+        with st.container(border=True):
+            st.caption(titulo)
+            ca, cb = st.columns(2)
+            ca.markdown(
+                f"**{d1['nome']}**  \n{val1} <span class='winner-tag'>{'✅' if melhor == 1 else ''}</span>",
+                unsafe_allow_html=True,
+            )
+            cb.markdown(
+                f"**{d2['nome']}**  \n{val2} <span class='winner-tag'>{'✅' if melhor == 2 else ''}</span>",
+                unsafe_allow_html=True,
+            )
+
+    b_col1, b_col2 = st.columns(2)
+    if b_col1.button(f"Ver {d1['nome']} →", key="bat_btn_1", use_container_width=True):
+        st.session_state.destino_ativo = d1["nome"]
+        st.session_state.mostrar_escolha_rota = False
+        st.rerun()
+    if b_col2.button(f"Ver {d2['nome']} →", key="bat_btn_2", use_container_width=True):
+        st.session_state.destino_ativo = d2["nome"]
+        st.session_state.mostrar_escolha_rota = False
+        st.rerun()
