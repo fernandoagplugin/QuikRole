@@ -6,7 +6,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 st.set_page_config(
-    page_title="QuickRolê!",
+    page_title="Quick Role SP",
     page_icon="🚗",
     layout="centered",
     initial_sidebar_state="collapsed",
@@ -22,7 +22,7 @@ CINZA_TEXTO = "rgba(0, 0, 0, 0.78)"
 # Tempo da abertura em segundos
 DURACAO_ABERTURA = 5.0
 
-# Opcional: coloque o ficheiro do logo no repo (ex: "logo_quickrole.png")
+# Opcional: coloque o arquivo do logo no repo (ex: "logo_quickrole.png")
 LOGO_PATH = Path("logo_quickrole.png")
 
 # Parâmetro padrão realista: média de carro Flex na estrada (R$/km)
@@ -46,7 +46,7 @@ def render_splash_exclusiva():
         b64 = base64.b64encode(LOGO_PATH.read_bytes()).decode("utf-8")
         mime = "image/png" if LOGO_PATH.suffix.lower() == ".png" else "image/jpeg"
         logo_html = (
-            f"<img src='data:{mime};base64,{b64}' alt='QuickRolê!' "
+            f"<img src='data:{mime};base64,{b64}' alt='Quick Role SP' "
             "style='max-width: 220px; width: 68%; height: auto; border-radius: 18px;' />"
         )
     else:
@@ -112,7 +112,7 @@ def render_splash_exclusiva():
     }
     .qr-brand-title {
         margin-top: 18px;
-        font-size: 2rem;
+        font-size: 1.9rem;
         font-weight: 800;
         letter-spacing: -0.03em;
         color: __AZUL_ESCURO__;
@@ -123,7 +123,7 @@ def render_splash_exclusiva():
     }
     .qr-brand-sub {
         margin-top: 6px;
-        font-size: 0.98rem;
+        font-size: 0.96rem;
         font-weight: 500;
         color: #475569;
         animation: qrTextFlow 2.0s ease forwards;
@@ -131,8 +131,8 @@ def render_splash_exclusiva():
     </style>
     <div class="qr-splash-screen">
         <div class="qr-logo-anim">__LOGO_HTML__</div>
-        <div class="qr-brand-title">QUICK<span>ROLÊ!</span></div>
-        <div class="qr-brand-sub">Bate-Volta sem Perrengue</div>
+        <div class="qr-brand-title">QUICK ROLE <span>SP</span></div>
+        <div class="qr-brand-sub">Bate-volta saindo de SP • Sem perrengue</div>
     </div>
     """
     splash_html = (
@@ -297,7 +297,7 @@ components.html(
     width=0,
 )
 
-# Base completa de destinos
+# Base expandida de destinos com saída padrão de São Paulo (capital)
 DESTINOS = [
     {
         "nome": "Praia de Paúba",
@@ -376,6 +376,44 @@ DESTINOS = [
         ],
     },
     {
+        "nome": "Praia do Julião",
+        "regiao": "Litoral Norte • Ilhabela",
+        "vibe": "Praia & Mar",
+        "distancia_km": 215,
+        "tempo_horas": 3.4,
+        "pedagio_ida_volta": 34.40,
+        "estacionamento": 35.00,
+        "alimentacao_pessoa": 90.00,
+        "extra_pessoa": 45.00,
+        "rodovia": "Ayrton Senna + Tamoios + Balsa + SP-131",
+        "lat": -23.8069,
+        "lon": -45.3678,
+        "maps_query": "Praia+do+Juliao+Ilhabela",
+        "alerta": "Inclui travessia de balsa em São Sebastião; chegue cedo para evitar fila.",
+        "dica_ouro": "Águas calmas e ótimas para snorkel no canto direito da praia.",
+        "plano_b": "Passeio pela Vila histórica de Ilhabela e cafés cobertos.",
+        "restaurantes": [
+            "Quiosques da Praia do Julião (porções e peixe grelhado)",
+            "Restaurantes na Praia Grande ao lado (5 min)",
+            "Vila de Ilhabela (diversas opções gastronômicas)",
+        ],
+        "mercados": [
+            "Mercadinho na região da Praia Grande / Julião",
+            "Mercados maiores no Perequê ou centro de Ilhabela",
+        ],
+        "postos": [
+            "Postos na Rod. Tamoios",
+            "Postos na Av. Princesa Isabel / Perequê em Ilhabela",
+        ],
+        "roteiro": [
+            "05h45 • Saída de SP rumo a São Sebastião",
+            "08h30 • Travessia de balsa e ida ao Julião",
+            "09h30 • Mergulho e descanso na praia",
+            "13h00 • Almoço caiçara",
+            "15h45 • Retorno para pegar a balsa com folga",
+        ],
+    },
+    {
         "nome": "Santo Antônio do Pinhal",
         "regiao": "Serra da Mantiqueira",
         "vibe": "Serra & Frio",
@@ -411,6 +449,44 @@ DESTINOS = [
             "12h30 • Almoço de truta na cidade",
             "14h30 • Jardim dos Pinhais Ecco Parque",
             "17h00 • Café colonial e retorno",
+        ],
+    },
+    {
+        "nome": "São Bento do Sapucaí",
+        "regiao": "Serra da Mantiqueira",
+        "vibe": "Serra & Frio",
+        "distancia_km": 185,
+        "tempo_horas": 2.8,
+        "pedagio_ida_volta": 38.00,
+        "estacionamento": 20.00,
+        "alimentacao_pessoa": 95.00,
+        "extra_pessoa": 30.00,
+        "rodovia": "Ayrton Senna + Carvalho Pinto + SP-042",
+        "lat": -22.6872,
+        "lon": -45.7306,
+        "maps_query": "Sao+Bento+do+Sapucai+SP",
+        "alerta": "Estrada de montanha e trechos de neblina no fim da tarde.",
+        "dica_ouro": "Visite o entorno da Pedra do Baú cedo e reserve tempo para ateliês locais.",
+        "plano_b": "Cafés, cervejarias artesanais e ateliês no centro da cidade.",
+        "restaurantes": [
+            "Restaurante do Bauzinho (pratos da serra junto à pedra)",
+            "Restaurantes no centrinho de São Bento do Sapucaí",
+            "Cafés e docerias artesanais da região",
+        ],
+        "mercados": [
+            "Mercados no centro de São Bento do Sapucaí",
+            "Quitandas e empórios locais",
+        ],
+        "postos": [
+            "Postos na Rod. Carvalho Pinto",
+            "Postos no acesso a São Bento do Sapucaí",
+        ],
+        "roteiro": [
+            "07h00 • Saída de SP pela Ayrton Senna / Carvalho Pinto",
+            "09h45 • Chegada e mirante da Pedra do Baú",
+            "12h30 • Almoço típico da Mantiqueira",
+            "14h30 • Passeio pelo centro e ateliês",
+            "16h30 • Retorno para São Paulo",
         ],
     },
     {
@@ -452,6 +528,44 @@ DESTINOS = [
         ],
     },
     {
+        "nome": "Holambra",
+        "regiao": "Interior • 130 km de SP",
+        "vibe": "Gastronomia",
+        "distancia_km": 130,
+        "tempo_horas": 2.0,
+        "pedagio_ida_volta": 42.00,
+        "estacionamento": 15.00,
+        "alimentacao_pessoa": 95.00,
+        "extra_pessoa": 30.00,
+        "rodovia": "Bandeirantes + SP-340",
+        "lat": -22.6322,
+        "lon": -47.0564,
+        "maps_query": "Holambra+SP",
+        "alerta": "Movimento alto nos fins de semana em campos de flores e restaurantes.",
+        "dica_ouro": "Chegue de manhã para fotos e almoce fora do horário de pico.",
+        "plano_b": "Confeitarias holandesas, restaurantes e lojas cobertas no centro.",
+        "restaurantes": [
+            "Restaurante Casa Bela (culinária holandesa e pratos variados)",
+            "Zoet en Zout (café e gastronomia típica)",
+            "Restaurantes na Rua Dória Vasconcelos",
+        ],
+        "mercados": [
+            "Empórios e lojas de flores/plantas na cidade",
+            "Mercados no centro de Holambra",
+        ],
+        "postos": [
+            "Postos na Rod. dos Bandeirantes",
+            "Postos no acesso pela SP-340 / SP-107",
+        ],
+        "roteiro": [
+            "07h30 • Saída de SP pela Bandeirantes",
+            "09h30 • Chegada e visita aos campos de flores",
+            "12h30 • Almoço típico em Holambra",
+            "14h30 • Passeio no Deck do Amor e compras",
+            "16h30 • Retorno para São Paulo",
+        ],
+    },
+    {
         "nome": "Paranapiacaba",
         "regiao": "ABC • Serra do Mar",
         "vibe": "Trilha & Cultura",
@@ -486,6 +600,77 @@ DESTINOS = [
             "10h00 • Trilha guiada ou tour ferroviário",
             "13h00 • Almoço caseiro na vila",
             "15h30 • Fotos na passarela e retorno",
+        ],
+    },
+    {
+        "nome": "São Luiz do Paraitinga",
+        "regiao": "Vale do Paraíba • Serra",
+        "vibe": "Trilha & Cultura",
+        "distancia_km": 175,
+        "tempo_horas": 2.6,
+        "pedagio_ida_volta": 34.40,
+        "estacionamento": 15.00,
+        "alimentacao_pessoa": 70.00,
+        "extra_pessoa": 25.00,
+        "rodovia": "Ayrton Senna + Carvalho Pinto + SP-125",
+        "lat": -23.2211,
+        "lon": -45.3119,
+        "maps_query": "Sao+Luiz+do+Paraitinga+SP",
+        "alerta": "Trecho de serra entre Taubaté/Lagoinha e a cidade; atenção às curvas.",
+        "dica_ouro": "Experimente o afogado típico da região e caminhadas pelo centro histórico.",
+        "plano_b": "Casarões históricos, igrejas e restaurantes no centro.",
+        "restaurantes": [
+            "Restaurantes da Praça Oswaldo Cruz (comida caipira e afogado)",
+            "Cafés e bares no centro histórico",
+        ],
+        "mercados": [
+            "Mercados e padarias no centro da cidade",
+        ],
+        "postos": [
+            "Postos na Rod. Carvalho Pinto",
+            "Postos na entrada de São Luiz do Paraitinga",
+        ],
+        "roteiro": [
+            "07h00 • Saída de SP",
+            "09h30 • Chegada e café na praça central",
+            "10h30 • Caminhada histórica e mirantes próximos",
+            "12h30 • Almoço caipira",
+            "16h00 • Retorno para São Paulo",
+        ],
+    },
+    {
+        "nome": "Embu das Artes",
+        "regiao": "Região Metropolitana • Oeste",
+        "vibe": "Trilha & Cultura",
+        "distancia_km": 32,
+        "tempo_horas": 0.8,
+        "pedagio_ida_volta": 0.00,
+        "estacionamento": 20.00,
+        "alimentacao_pessoa": 75.00,
+        "extra_pessoa": 25.00,
+        "rodovia": "Régis Bittencourt (BR-116)",
+        "lat": -23.6489,
+        "lon": -46.8522,
+        "maps_query": "Embu+das+Artes+SP",
+        "alerta": "Trânsito intenso na Régis Bittencourt nos fins de semana.",
+        "dica_ouro": "Ideal para meio período ou bate-volta curto sem pedágio.",
+        "plano_b": "Feira de artes, galerias e restaurantes no centro histórico.",
+        "restaurantes": [
+            "Restaurantes no Largo dos Jesuítas e ruas ao redor",
+            "Cafés e docerias no centro",
+        ],
+        "mercados": [
+            "Mercados e conveniências ao longo da via de acesso",
+        ],
+        "postos": [
+            "Postos na Rod. Régis Bittencourt",
+        ],
+        "roteiro": [
+            "09h00 • Saída de SP",
+            "09h50 • Chegada ao centro histórico",
+            "10h30 • Passeio pelas feiras, ateliês e museus",
+            "12h30 • Almoço na cidade",
+            "15h30 • Retorno para São Paulo",
         ],
     },
 ]
@@ -552,7 +737,7 @@ if st.session_state.destino_ativo is not None:
             use_container_width=True,
         )
         nav_col2.button(
-            "🏠 QuickRolê! (Início)",
+            "🏠 Quick Role SP",
             key="btn_top_home",
             on_click=voltar_inicio,
             use_container_width=True,
@@ -596,7 +781,7 @@ if st.session_state.destino_ativo is not None:
         ])
         st.map(df_mapa, zoom=13, use_container_width=True)
         st.caption(
-            f"Distância total ida e volta: **{custos['km_total']} km** a partir de São Paulo."
+            f"Distância total ida e volta: **{custos['km_total']} km** saindo de São Paulo (capital)."
         )
 
         p_tab1, p_tab2, p_tab3 = st.tabs(
@@ -657,10 +842,10 @@ if st.session_state.destino_ativo is not None:
 # VISÃO 1: TELA INICIAL (LISTA DE ROLÊS E BATALHA)
 # ==============================================================================
 st.markdown(
-    f"<h2 style='margin:0; color:{AZUL_ESCURO};'>🚗 QuickRolê!</h2>",
+    f"<h2 style='margin:0; color:{AZUL_ESCURO};'>🚗 Quick Role SP</h2>",
     unsafe_allow_html=True,
 )
-st.caption("Bate-volta sem perrengue: tempo real de estrada e custo por pessoa.")
+st.caption("Bate-volta saindo de São Paulo (capital): tempo de estrada e custo por pessoa.")
 
 resumo_filtro = (
     f"Ajustar Rolê • {st.session_state.pessoas} pess. • até"
@@ -675,7 +860,7 @@ with st.expander(resumo_filtro, expanded=False):
         "Orçamento máx. por pessoa (R$)", 100, 500, step=25, key="orcamento_max"
     )
     st.caption(
-        "⛽ Gasto com combustível estimado pela média de um carro Flex na estrada."
+        "⛽ Saídas de SP capital • Combustível estimado pela média de um carro Flex na estrada."
     )
 
 todas_vibes = sorted(list(set(d["vibe"] for d in DESTINOS)))
@@ -707,7 +892,12 @@ with tab1:
             "Nenhum rolê coube nesses filtros. Toca em **Ajustar Rolê** lá em cima para ampliar!"
         )
     else:
-        st.caption(f"A mostrar **{len(resultados)}** opções dentro do teu perfil:")
+        st.caption(f"A mostrar **{len(resultados)}** opções saindo de SP dentro do teu perfil:")
+        df_geral = pd.DataFrame([
+            {"lat": item["lat"], "lon": item["lon"]} for item in resultados
+        ])
+        st.map(df_geral, zoom=8, use_container_width=True)
+
         for item in resultados:
             with st.container(border=True):
                 st.markdown(
