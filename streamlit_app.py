@@ -10,104 +10,118 @@ st.set_page_config(
 )
 
 # --- PALETA DE CORES DO LOGO ---
-AZUL_ESCURO = "#002F6C"  # Cor de 'QUICK'
-AZUL_AGUA = "#1BBDF3"    # Cor do pino/traço do logo
+AZUL_ESCURO = "#002F6C"
+AZUL_AGUA = "#1BBDF3"
 BRANCO = "#FFFFFF"
 CINZA_TEXTO = "rgba(0, 0, 0, 0.75)"
 
 # Parâmetro padrão realista: média de carro Flex na estrada (R$/km)
 CUSTO_KM_FLEX = 0.52
 
-# CSS Mobile-First + Cores do Logo
+# CSS Mobile-First + Cores do Logo + Trava contra seleção/cópia casual
 st.markdown(
     f"""
     <style>
-    .block-container {
+    .block-container {{
         padding-top: 1.1rem !important;
         padding-bottom: 2.8rem !important;
         padding-left: 0.9rem !important;
         padding-right: 0.9rem !important;
         max-width: 540px !important;
-    }
-    [data-testid="collapsedControl"] {display: none;}
-    #MainMenu {visibility: hidden;}
-    footer {visibility: hidden;}
+    }}
+    [data-testid="collapsedControl"] {{display: none;}}
+    #MainMenu {{visibility: hidden;}}
+    footer {{visibility: hidden;}}
 
-    /* Trava de seleção de texto e toque longo */
-    body, .stApp, .stMarkdown, p, h1, h2, h3, h4, li, span, div {
+    /* Trava de seleção de texto e toque longo (mobile/desktop) */
+    body, .stApp, .stMarkdown, p, h1, h2, h3, h4, li, span, div {{
         -webkit-user-select: none !important;
         -moz-user-select: none !important;
         -ms-user-select: none !important;
         user-select: none !important;
         -webkit-touch-callout: none !important;
-    }
+    }}
 
-    /* --- Ajuste de Cores dos Elementos --- */
-
-    /* Estilo do Badge de Vibe (agora usa Azul Água) */
-    .badge-vibe {
+    .badge-vibe {{
         display: inline-block;
         font-size: 0.75rem;
         font-weight: 600;
         padding: 3px 10px;
         border-radius: 999px;
-        background-color: {AZUL_AGUA}; /* Fundo Azul Água */
-        color: {BRANCO};              /* Texto Branco */
+        background-color: {AZUL_AGUA};
+        color: {BRANCO};
         margin-bottom: 4px;
-    }
+    }}
 
-    /* Estilo do botão de Voltar e Home no topo (agora usa Azul Água) */
-    div[data-testid="stVerticalBlock"] button[kind="secondary"] {
+    div[data-testid="stVerticalBlock"] button[kind="secondary"] {{
         background-color: {AZUL_AGUA};
         color: {BRANCO};
         border: none;
-    }
-    div[data-testid="stVerticalBlock"] button[kind="secondary"]:hover {
-        background-color: #18a9d9; /* Um tom mais escuro no hover */
+    }}
+    div[data-testid="stVerticalBlock"] button[kind="secondary"]:hover {{
+        background-color: #18a9d9;
         color: {BRANCO};
-    }
+    }}
 
-    /* Estilo do Botão Primário (Rodapé - agora usa Azul Escuro) */
-    div.stButton > button[kind="primary"] {
-        background-color: {AZUL_ESCURO}; /* Fundo Azul Escuro */
-        color: {BRANCO};                /* Texto Branco */
+    div.stButton > button[kind="primary"] {{
+        background-color: {AZUL_ESCURO};
+        color: {BRANCO};
         border: none;
         font-weight: 600;
-    }
-    div.stButton > button[kind="primary"]:hover {
-        background-color: #002151; /* Tom mais escuro no hover */
+    }}
+    div.stButton > button[kind="primary"]:hover {{
+        background-color: #002151;
         color: {BRANCO};
-    }
+    }}
 
-    /* Estilo das métricas (labels e values) */
-    [data-testid="stMetricLabel"] {
+    .kpi-row {{
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 10px 0 10px 0;
+    }}
+    .kpi-box {{
+        flex: 1;
+        background-color: rgba(128, 128, 128, 0.08);
+        border-radius: 10px;
+        padding: 8px 6px;
+        text-align: center;
+    }}
+    .kpi-label {{
+        font-size: 0.72rem;
+        opacity: 0.75;
+        margin-bottom: 2px;
+    }}
+    .kpi-value {{
+        font-size: 1.02rem;
+        font-weight: 700;
+    }}
+
+    [data-testid="stMetricLabel"] {{
         color: {CINZA_TEXTO};
         font-size: 0.8rem;
-    }
-    [data-testid="stMetricValue"] {
+    }}
+    [data-testid="stMetricValue"] {{
         color: {AZUL_ESCURO};
-    }
+    }}
 
-    /* Estilo das setas de melhor opção (Batalha) */
-    .winner-tag {
+    .winner-tag {{
         font-size: 0.9rem;
         font-weight: 700;
-        color: {AZUL_AGUA}; /* Usa Azul Água */
-    }
-    
-    /* Estilo do alerta de atenção (agora usa borda e ícone Azul Escuro) */
-    [data-testid="stAlert"] {
+        color: {AZUL_AGUA};
+    }}
+
+    [data-testid="stAlert"] {{
         background-color: rgba(27, 189, 243, 0.05);
         border-color: {AZUL_AGUA};
         color: {CINZA_TEXTO};
-    }
-
+    }}
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-# Bloqueio leve de botão direito e atalhos de cópia
+# Bloqueio leve de botão direito e atalhos comuns de cópia
 components.html(
     """
     <script>
@@ -140,13 +154,8 @@ DESTINOS = [
         "lat": -23.7964,
         "lon": -45.5542,
         "maps_query": "Praia+de+Pauba+Sao+Sebastiao",
-        "alerta": (
-            "Trecho de serra e pista simples na Rio-Santos; saia antes das 6h30."
-        ),
-        "dica_ouro": (
-            "Vagas na rua acabam cedo; estacione perto do canto esquerdo e"
-            " caminhe até Maresias pela trilha rápida."
-        ),
+        "alerta": "Trecho de serra e pista simples na Rio-Santos; saia antes das 6h30.",
+        "dica_ouro": "Vagas na rua acabam cedo; estacione perto do canto esquerdo e caminhe até Maresias pela trilha rápida.",
         "plano_b": "Almoço caiçara coberto no centrinho de Maresias (5 min).",
         "restaurantes": [
             "Restaurante Terral (PF caiçara e peixe fresco)",
@@ -183,13 +192,8 @@ DESTINOS = [
         "lat": -24.0161,
         "lon": -46.2917,
         "maps_query": "Praia+do+Guaiuba+Guaruja",
-        "alerta": (
-            "Pedágio alto na Imigrantes, mas acesso rápido sem cruzar a ilha."
-        ),
-        "dica_ouro": (
-            "Enseada fechada com poucas ondas; evite chegar após 9h30 em dias"
-            " de sol."
-        ),
+        "alerta": "Pedágio alto na Imigrantes, mas acesso rápido sem cruzar a ilha.",
+        "dica_ouro": "Enseada fechada com poucas ondas; evite chegar após 9h30 em dias de sol.",
         "plano_b": "Aquário Acqua Mundo ou restaurantes cobertos na Enseada.",
         "restaurantes": [
             "Quiosques da orla do Guaiúba (porções e peixe frito)",
@@ -226,13 +230,8 @@ DESTINOS = [
         "lat": -22.8256,
         "lon": -45.6625,
         "maps_query": "Santo+Antonio+do+Pinhal+SP",
-        "alerta": (
-            "Subida de serra sinuosa no trecho final; atenção à neblina à"
-            " tarde."
-        ),
-        "dica_ouro": (
-            "Mais vazia e barata que Campos do Jordão a poucos km de distância."
-        ),
+        "alerta": "Subida de serra sinuosa no trecho final; atenção à neblina à tarde.",
+        "dica_ouro": "Mais vazia e barata que Campos do Jordão a poucos km de distância.",
         "plano_b": "Roteiro de trutas, fondues e cervejarias cobertas.",
         "restaurantes": [
             "Restaurante Arco-Íris (especializado em trutas com vista)",
@@ -270,9 +269,7 @@ DESTINOS = [
         "lon": -47.1206,
         "maps_query": "Estrada+do+Vinho+Sao+Roque",
         "alerta": "Trânsito lento na Estrada do Vinho entre 12h e 15h.",
-        "dica_ouro": (
-            "Deguste nas vinícolas menores de manhã e almoce após as 14h."
-        ),
+        "dica_ouro": "Deguste nas vinícolas menores de manhã e almoce após as 14h.",
         "plano_b": "100% aproveitável com chuva (vinícolas e restaurantes).",
         "restaurantes": [
             "Quinta do Olivardo (culinária portuguesa e bolinho de bacalhau)",
@@ -289,4 +286,354 @@ DESTINOS = [
         ],
         "roteiro": [
             "08h30 • Saída de SP pela Castello",
-            "09h45 • Deg
+            "09h45 • Degustação na primeira vinícola",
+            "12h00 • Passeio na Fazenda Angolana",
+            "14h00 • Almoço na Estrada do Vinho",
+            "16h30 • Compras e volta para SP",
+        ],
+    },
+    {
+        "nome": "Paranapiacaba",
+        "regiao": "ABC • Serra do Mar",
+        "vibe": "Trilha & Cultura",
+        "distancia_km": 60,
+        "tempo_horas": 1.2,
+        "pedagio_ida_volta": 0.00,
+        "estacionamento": 25.00,
+        "alimentacao_pessoa": 65.00,
+        "extra_pessoa": 40.00,
+        "rodovia": "Anchieta + Índio Tibiriçá",
+        "lat": -23.7775,
+        "lon": -46.3008,
+        "maps_query": "Paranapiacaba+Santo+Andre",
+        "alerta": "Neblina densa após 14h; leve corta-vento mesmo no verão.",
+        "dica_ouro": "Zero pedágio! Trilhas na mata exigem monitor local na entrada.",
+        "plano_b": "Museu Castelo, Clube Lyra-Serrano e cafés históricos.",
+        "restaurantes": [
+            "Bar da Zilda (comida caseira tradicional na parte baixa)",
+            "Estação Cavina (ambiente histórico e pratos típicos)",
+            "Cafés com doces de cambuci na rua principal",
+        ],
+        "mercados": [
+            "Mercearias pequenas na vila (leve dinheiro/Pix, sinal oscila)",
+            "Mercados maiores apenas em Rio Grande da Serra (15 min antes)",
+        ],
+        "postos": [
+            "Não há posto dentro da vila — abasteça na Rod. Índio Tibiriçá ou em Rio Grande da Serra"
+        ],
+        "roteiro": [
+            "08h00 • Saída de SP",
+            "09h15 • Café da manhã na vila inglesa",
+            "10h00 • Trilha guiada ou tour ferroviário",
+            "13h00 • Almoço caseiro na vila",
+            "15h30 • Fotos na passarela e retorno",
+        ],
+    },
+]
+
+# Inicialização de estado
+if "pessoas" not in st.session_state:
+    st.session_state.pessoas = 2
+if "tempo_max" not in st.session_state:
+    st.session_state.tempo_max = 3.0
+if "orcamento_max" not in st.session_state:
+    st.session_state.orcamento_max = 300
+if "destino_ativo" not in st.session_state:
+    st.session_state.destino_ativo = None
+
+
+def voltar_inicio():
+    st.session_state.destino_ativo = None
+
+
+def calcular_custos(d, pessoas):
+    km_total = d["distancia_km"] * 2
+    combustivel = km_total * CUSTO_KM_FLEX
+    fixo_carro = combustivel + d["pedagio_ida_volta"] + d["estacionamento"]
+    variavel_total = (d["alimentacao_pessoa"] + d["extra_pessoa"]) * pessoas
+    total_geral = fixo_carro + variavel_total
+    por_pessoa = total_geral / pessoas
+    return {
+        "km_total": km_total,
+        "combustivel": combustivel,
+        "total_geral": total_geral,
+        "por_pessoa": por_pessoa,
+    }
+
+
+# ==============================================================================
+# VISÃO 2: PÁGINA COMPLETA DO ROLÊ SELECIONADO
+# ==============================================================================
+if st.session_state.destino_ativo is not None:
+    destino = next(
+        (d for d in DESTINOS if d["nome"] == st.session_state.destino_ativo),
+        None,
+    )
+    if destino:
+        nav_col1, nav_col2 = st.columns([1.2, 1.8])
+        nav_col1.button(
+            "← Voltar",
+            key="btn_top_voltar",
+            on_click=voltar_inicio,
+            use_container_width=True,
+        )
+        nav_col2.button(
+            "🏠 QuickRolê! (Início)",
+            key="btn_top_home",
+            on_click=voltar_inicio,
+            use_container_width=True,
+        )
+
+        st.divider()
+
+        custos = calcular_custos(destino, st.session_state.pessoas)
+
+        st.markdown(
+            f"<span class='badge-vibe'>{destino['vibe']}</span>"
+            f"<h2 style='margin:0; color:{AZUL_ESCURO};'>{destino['nome']}</h2>"
+            f"<p style='margin:0 0 12px 0; font-size:0.95rem; opacity:0.9;'>📍 {destino['regiao']} • Via {destino['rodovia']}</p>",
+            unsafe_allow_html=True,
+        )
+
+        st.markdown(
+            f"""
+            <div class="kpi-row">
+                <div class="kpi-box">
+                    <div class="kpi-label">⏱️ Estrada (ida)</div>
+                    <div class="kpi-value">{destino['tempo_horas']:.1f}h ({destino['distancia_km']}km)</div>
+                </div>
+                <div class="kpi-box">
+                    <div class="kpi-label">💸 Por pessoa</div>
+                    <div class="kpi-value">R$ {custos['por_pessoa']:.0f}</div>
+                </div>
+                <div class="kpi-box">
+                    <div class="kpi-label">👥 Grupo ({st.session_state.pessoas}x)</div>
+                    <div class="kpi-value">R$ {custos['total_geral']:.0f}</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        col_m1, col_m2 = st.columns(2)
+        col_m1.link_button(
+            "🗺️ Abrir no Google Maps",
+            f"https://www.google.com/maps/search/?api=1&query={destino['maps_query']}",
+            use_container_width=True,
+        )
+        col_m2.link_button(
+            "🚙 Ir com Waze",
+            f"https://waze.com/ul?q={destino['maps_query']}&navigate=yes",
+            use_container_width=True,
+        )
+
+        st.markdown(f"### 🗺️ Mapa da Região de {destino['nome']}")
+        df_mapa = pd.DataFrame([
+            {"lat": destino["lat"], "lon": destino["lon"]},
+            {"lat": destino["lat"] + 0.004, "lon": destino["lon"] + 0.003},
+            {"lat": destino["lat"] - 0.003, "lon": destino["lon"] + 0.004},
+            {"lat": destino["lat"] + 0.002, "lon": destino["lon"] - 0.004},
+        ])
+        st.map(df_mapa, zoom=13, use_container_width=True)
+        st.caption(
+            f"Distância total ida e volta: **{custos['km_total']} km** saindo de São Paulo."
+        )
+
+        p_tab1, p_tab2, p_tab3 = st.tabs(
+            ["🏪 Onde Ir & Apoio", "⏱️ Roteiro", "💰 Custos"]
+        )
+
+        with p_tab1:
+            st.markdown(f"#### 🍽️ Restaurantes & Onde Comer em {destino['nome']}")
+            for r in destino["restaurantes"]:
+                st.write(f"• {r}")
+
+            st.markdown("#### 🛒 Mercados & Conveniência")
+            for m in destino["mercados"]:
+                st.write(f"• {m}")
+
+            st.markdown("#### ⛽ Postos de Gasolina")
+            for p in destino["postos"]:
+                st.write(f"• {p}")
+
+        with p_tab2:
+            st.markdown(f"#### 🕒 Cronograma Anti-Perrengue em {destino['nome']}")
+            for passo in destino["roteiro"]:
+                st.write(f"• {passo}")
+            st.info(f"💡 **Dica de ouro:** {destino['dica_ouro']}")
+            st.warning(f"⚠️ **Atenção na estrada:** {destino['alerta']}")
+            st.success(f"🌧️ **Plano B (se chover):** {destino['plano_b']}")
+
+        with p_tab3:
+            st.markdown(
+                f"#### 💸 Estimativa para {st.session_state.pessoas} pessoa(s)"
+            )
+            st.write(
+                f"• ⛽ Gasolina aprox. ({custos['km_total']} km • média Flex): **R$ {custos['combustivel']:.2f}**\n"
+                f"• 🛣️ Pedágios (ida e volta): **R$ {destino['pedagio_ida_volta']:.2f}**\n"
+                f"• 🅿️ Estacionamento: **R$ {destino['estacionamento']:.2f}**\n"
+                f"• 🍽️ Alimentação + Extras ({st.session_state.pessoas}x): **R$ {(destino['alimentacao_pessoa'] + destino['extra_pessoa']) * st.session_state.pessoas:.2f}**"
+            )
+            st.divider()
+            st.metric(
+                "Total Estimado por Pessoa",
+                f"R$ {custos['por_pessoa']:.2f}",
+                f"Total do grupo: R$ {custos['total_geral']:.2f}",
+            )
+
+        st.divider()
+        st.button(
+            "← Voltar para a Página Inicial",
+            key="btn_bottom_voltar",
+            on_click=voltar_inicio,
+            type="primary",
+            use_container_width=True,
+        )
+
+        st.stop()
+
+
+# ==============================================================================
+# VISÃO 1: TELA INICIAL (LISTA DE ROLÊS E BATALHA)
+# ==============================================================================
+st.markdown(
+    f"<h2 style='margin:0; color:{AZUL_ESCURO};'>🚗 QuickRolê!</h2>",
+    unsafe_allow_html=True,
+)
+st.caption("Bate-volta sem perrengue: tempo real de estrada e custo por pessoa.")
+
+resumo_filtro = (
+    f"⚙️ Ajustar Rolê • {st.session_state.pessoas} pess. • até"
+    f" {st.session_state.tempo_max:.1f}h • R$ {st.session_state.orcamento_max}/pess"
+)
+with st.expander(resumo_filtro, expanded=False):
+    c1, c2 = st.columns(2)
+    c1.number_input("Quantas pessoas?", 1, 6, key="pessoas")
+    c2.slider("Estrada máx. (h)", 1.0, 4.0, step=0.5, key="tempo_max")
+
+    st.slider(
+        "Orçamento máx. por pessoa (R$)", 100, 500, step=25, key="orcamento_max"
+    )
+    st.caption(
+        "⛽ Gasto com combustível estimado pela média de um carro Flex na estrada."
+    )
+
+todas_vibes = sorted(list(set(d["vibe"] for d in DESTINOS)))
+vibe_selecionada = st.pills(
+    "Qual a vibe de hoje?",
+    options=todas_vibes,
+    selection_mode="multi",
+    default=todas_vibes,
+)
+
+resultados = []
+for d in DESTINOS:
+    c = calcular_custos(d, st.session_state.pessoas)
+    vibes_ativas = vibe_selecionada if vibe_selecionada else todas_vibes
+    if (
+        d["vibe"] in vibes_ativas
+        and d["tempo_horas"] <= st.session_state.tempo_max
+        and c["por_pessoa"] <= st.session_state.orcamento_max
+    ):
+        resultados.append({**d, **c})
+
+tab1, tab2 = st.tabs(["🧭 Explorar Rolês", "⚔️ Batalha 1x1"])
+
+with tab1:
+    if not resultados:
+        st.warning(
+            "Nenhum rolê coube nesses filtros. Toque em **Ajustar Rolê** lá em cima para ampliar!"
+        )
+    else:
+        st.caption(f"Mostrando **{len(resultados)}** opções dentro do seu perfil:")
+        for item in resultados:
+            with st.container(border=True):
+                st.markdown(
+                    f"<span class='badge-vibe'>{item['vibe']}</span>"
+                    f"<h4 style='margin:0;'>{item['nome']}</h4>"
+                    f"<p style='margin:0; font-size:0.82rem; opacity:0.75;'>📍 {item['regiao']}</p>",
+                    unsafe_allow_html=True,
+                )
+
+                st.markdown(
+                    f"""
+                    <div class="kpi-row">
+                        <div class="kpi-box">
+                            <div class="kpi-label">⏱️ Estrada</div>
+                            <div class="kpi-value">{item['tempo_horas']:.1f}h</div>
+                        </div>
+                        <div class="kpi-box">
+                            <div class="kpi-label">💸 Por pessoa</div>
+                            <div class="kpi-value">R$ {item['por_pessoa']:.0f}</div>
+                        </div>
+                        <div class="kpi-box">
+                            <div class="kpi-label">👥 Grupo ({st.session_state.pessoas}x)</div>
+                            <div class="kpi-value">R$ {item['total_geral']:.0f}</div>
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+                if st.button(
+                    f"Abrir página de {item['nome']} →",
+                    key=f"btn_{item['nome']}",
+                    use_container_width=True,
+                ):
+                    st.session_state.destino_ativo = item["nome"]
+                    st.rerun()
+
+with tab2:
+    nomes = [d["nome"] for d in DESTINOS]
+    col_a, col_b = st.columns(2)
+    esc1 = col_a.selectbox("Opção A", nomes, index=0)
+    esc2 = col_b.selectbox("Opção B", nomes, index=1)
+
+    d1 = next(d for d in DESTINOS if d["nome"] == esc1)
+    d2 = next(d for d in DESTINOS if d["nome"] == esc2)
+    c1 = calcular_custos(d1, st.session_state.pessoas)
+    c2 = calcular_custos(d2, st.session_state.pessoas)
+
+    mais_barato = d1["nome"] if c1["por_pessoa"] < c2["por_pessoa"] else d2["nome"]
+    mais_rapido = d1["nome"] if d1["tempo_horas"] < d2["tempo_horas"] else d2["nome"]
+    st.info(
+        f"🏆 **Mais econômico:** {mais_barato}  \n"
+        f"⚡ **Mais perto:** {mais_rapido}"
+    )
+
+    for titulo, val1, val2, melhor in [
+        (
+            "💸 Custo por pessoa",
+            f"R$ {c1['por_pessoa']:.0f}",
+            f"R$ {c2['por_pessoa']:.0f}",
+            1 if c1["por_pessoa"] < c2["por_pessoa"] else 2,
+        ),
+        (
+            "⏱️ Tempo de estrada",
+            f"{d1['tempo_horas']:.1f}h ({d1['distancia_km']} km)",
+            f"{d2['tempo_horas']:.1f}h ({d2['distancia_km']} km)",
+            1 if d1["tempo_horas"] < d2["tempo_horas"] else 2,
+        ),
+        (
+            "⛽ Gasolina aprox. (Flex) + Pedágio",
+            f"R$ {c1['combustivel'] + d1['pedagio_ida_volta']:.0f}",
+            f"R$ {c2['combustivel'] + d2['pedagio_ida_volta']:.0f}",
+            1
+            if (c1["combustivel"] + d1["pedagio_ida_volta"])
+            < (c2["combustivel"] + d2["pedagio_ida_volta"])
+            else 2,
+        ),
+    ]:
+        with st.container(border=True):
+            st.caption(titulo)
+            ca, cb = st.columns(2)
+            ca.markdown(f"**{d1['nome']}**  \n{val1} <span class='winner-tag'>{'✅' if melhor == 1 else ''}</span>", unsafe_allow_html=True)
+            cb.markdown(f"**{d2['nome']}**  \n{val2} <span class='winner-tag'>{'✅' if melhor == 2 else ''}</span>", unsafe_allow_html=True)
+
+    b_col1, b_col2 = st.columns(2)
+    if b_col1.button(f"Ver {d1['nome']} →", key="bat_btn_1", use_container_width=True):
+        st.session_state.destino_ativo = d1["nome"]
+        st.rerun()
+    if b_col2.button(f"Ver {d2['nome']} →", key="bat_btn_2", use_container_width=True):
+        st.session_state.destino_ativo = d2["nome"]
+        st.rerun()
