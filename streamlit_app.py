@@ -1,3 +1,5 @@
+import base64
+from pathlib import Path
 import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
@@ -12,11 +14,128 @@ st.set_page_config(
 # --- PALETA DE CORES DO LOGO ---
 AZUL_ESCURO = "#002F6C"
 AZUL_AGUA = "#1BBDF3"
+OURO_ESTRADA = "#F59E0B"
 BRANCO = "#FFFFFF"
 CINZA_TEXTO = "rgba(0, 0, 0, 0.78)"
 
+# Opcional: coloque o arquivo do logo no repo (ex: "logo_quickrole.png" ou "assets/logo.png")
+LOGO_PATH = Path("logo_quickrole.png")
+
 # Parâmetro padrão realista: média de carro Flex na estrada (R$/km)
 CUSTO_KM_FLEX = 0.52
+
+# Inicialização de estado
+if "pessoas" not in st.session_state:
+    st.session_state.pessoas = 2
+if "tempo_max" not in st.session_state:
+    st.session_state.tempo_max = 3.0
+if "orcamento_max" not in st.session_state:
+    st.session_state.orcamento_max = 300
+if "destino_ativo" not in st.session_state:
+    st.session_state.destino_ativo = None
+if "abertura_vista" not in st.session_state:
+    st.session_state.abertura_vista = False
+
+
+def render_splash_animada():
+    logo_html = ""
+    if LOGO_PATH.exists():
+        b64 = base64.b64encode(LOGO_PATH.read_bytes()).decode("utf-8")
+        mime = "image/png" if LOGO_PATH.suffix.lower() == ".png" else "image/jpeg"
+        logo_html = (
+            f"<img src='data:{mime};base64,{b64}' alt='QuickRolê!' "
+            "style='max-width: 220px; width: 65%; height: auto; border-radius: 16px; "
+            "box-shadow: 0 12px 30px rgba(0, 47, 108, 0.16);' />"
+        )
+    else:
+        # Emblema vetorial provisório seguindo o conceito do logo (pino + rota em movimento)
+        logo_html = f"""
+        <svg width="118" height="118" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="60" r="54" fill="#EFF8FF" stroke="{AZUL_AGUA}" stroke-width="2.5" stroke-dasharray="6 6"/>
+            <path d="M60 18C41.2223 18 26 33.2223 26 52C26 75.5 60 102 60 102C60 102 94 75.5 94 52C94 33.2223 78.7777 18 60 18Z" fill="{AZUL_ESCURO}"/>
+            <circle cx="60" cy="51" r="14" fill="{AZUL_AGUA}"/>
+            <path d="M16 78C38 66 78 58 102 36" stroke="{OURO_ESTRADA}" stroke-width="6" stroke-linecap="round"/>
+            <path d="M90 34L104 35L101 49" stroke="{OURO_ESTRADA}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        """
+
+    components.html(
+        f"""
+        <style>
+        @keyframes qrSplashFade {{
+            0% {{ opacity: 1; transform: scale(1); pointer-events: auto; }}
+            78% {{ opacity: 1; transform: scale(1); pointer-events: auto; }}
+            100% {{ opacity: 0; transform: scale(1.04); pointer-events: none; visibility: hidden; }}
+        }}
+        @keyframes qrLogoPop {{
+            0% {{ opacity: 0; transform: translateY(18px) scale(0.88); }}
+            45% {{ opacity: 1; transform: translateY(0px) scale(1.03); }}
+            70% {{ transform: translateY(0px) scale(1); }}
+            100% {{ opacity: 1; transform: translateY(-4px) scale(1); }}
+        }}
+        @keyframes qrTextSlide {{
+            0% {{ opacity: 0; transform: translateY(10px); }}
+            35% {{ opacity: 0; transform: translateY(10px); }}
+            70% {{ opacity: 1; transform: translateY(0px); }}
+            100% {{ opacity: 1; transform: translateY(0px); }}
+        }}
+        .qr-splash-overlay {{
+            position: fixed;
+            inset: 0;
+            z-index: 999999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(165deg, #FFFFFF 0%, #F0F9FF 65%, #E0F2FE 100%);
+            font-family: system-ui, -apple-system, sans-serif;
+            animation: qrSplashFade 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }}
+        .qr-logo-anim {{
+            animation: qrLogoPop 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }}
+        .qr-brand-title {{
+            margin-top: 14px;
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: {AZUL_ESCURO};
+            animation: qrTextSlide 1.4s ease forwards;
+        }}
+        .qr-brand-title span {{
+            color: {AZUL_AGUA};
+        }}
+        .qr-brand-sub {{
+            margin-top: 4px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #475569;
+            animation: qrTextSlide 1.55s ease forwards;
+        }}
+        </style>
+        <div id="qr-splash" class="qr-splash-overlay" onclick="this.style.display='none'">
+            <div class="qr-logo-anim">{logo_html}</div>
+            <div class="qr-brand-title">QUICK<span>ROLÊ!</span></div>
+            <div class="qr-brand-sub">Bate-Volta sem Perrengue</div>
+        </div>
+        <script>
+        setTimeout(() => {{
+            const el = document.getElementById('qr-splash');
+            if (el) el.style.display = 'none';
+        }}, 1900);
+        </script>
+        """,
+        height=320,
+        width=540,
+    )
+
+
+if not st.session_state.abertura_vista:
+    render_splash_animada()
+    st.session_state.abertura_vista = True
 
 # CSS Mobile-First + Cores do Logo + Trava contra seleção/cópia casual
 st.markdown(
@@ -40,60 +159,6 @@ st.markdown(
         -ms-user-select: none !important;
         user-select: none !important;
         -webkit-touch-callout: none !important;
-    }}
-
-    /* --- PÍLULAS (st.pills) em Azul Escuro --- */
-    .stPills button,
-    [data-testid="stPills"] button {{
-        border: 1.5px solid {AZUL_ESCURO} !important;
-        border-radius: 999px !important;
-        background-color: {BRANCO} !important;
-        color: {AZUL_ESCURO} !important;
-        font-weight: 600 !important;
-    }}
-    .stPills button:hover,
-    [data-testid="stPills"] button:hover,
-    .stPills button:focus,
-    [data-testid="stPills"] button:focus {{
-        border-color: {AZUL_ESCURO} !important;
-    }}
-    .stPills button[aria-pressed="true"],
-    [data-testid="stPills"] button[aria-pressed="true"],
-    .stPills button[aria-checked="true"],
-    [data-testid="stPills"] button[aria-checked="true"],
-    [data-testid="stBaseButton-pillsActive"] {{
-        background-color: {AZUL_ESCURO} !important;
-        border-color: {AZUL_ESCURO} !important;
-        color: {BRANCO} !important;
-    }}
-    .stPills button[aria-pressed="true"] *,
-    [data-testid="stPills"] button[aria-pressed="true"] *,
-    .stPills button[aria-checked="true"] *,
-    [data-testid="stPills"] button[aria-checked="true"] *,
-    [data-testid="stBaseButton-pillsActive"] * {{
-        color: {BRANCO} !important;
-    }}
-
-    /* --- ABAS (st.tabs) em Azul Escuro --- */
-    .stTabs [data-baseweb="tab"],
-    [data-testid="stTabs"] button[role="tab"] {{
-        color: {CINZA_TEXTO} !important;
-    }}
-    .stTabs [data-baseweb="tab"][aria-selected="true"],
-    [data-testid="stTabs"] button[role="tab"][aria-selected="true"],
-    .stTabs [data-baseweb="tab"][aria-selected="true"] *,
-    [data-testid="stTabs"] button[role="tab"][aria-selected="true"] * {{
-        color: {AZUL_ESCURO} !important;
-        font-weight: 700 !important;
-    }}
-    .stTabs [data-baseweb="tab-highlight"],
-    [data-testid="stTabs"] [data-baseweb="tab-highlight"],
-    [data-baseweb="tab-highlight"] {{
-        background-color: {AZUL_ESCURO} !important;
-    }}
-    .stTabs [data-baseweb="tab-border"],
-    [data-testid="stTabs"] [data-baseweb="tab-border"] {{
-        background-color: rgba(0, 47, 108, 0.12) !important;
     }}
 
     /* Badge de Vibe em Azul Água com fonte branca */
@@ -392,16 +457,6 @@ DESTINOS = [
     },
 ]
 
-# Inicialização de estado
-if "pessoas" not in st.session_state:
-    st.session_state.pessoas = 2
-if "tempo_max" not in st.session_state:
-    st.session_state.tempo_max = 3.0
-if "orcamento_max" not in st.session_state:
-    st.session_state.orcamento_max = 300
-if "destino_ativo" not in st.session_state:
-    st.session_state.destino_ativo = None
-
 
 def voltar_inicio():
     st.session_state.destino_ativo = None
@@ -499,7 +554,7 @@ if st.session_state.destino_ativo is not None:
         ])
         st.map(df_mapa, zoom=13, use_container_width=True)
         st.caption(
-            f"Distância total ida e volta: **{custos['km_total']} km** a partir de São Paulo."
+            f"Distância total ida e volta: **{custos['km_total']} km** saindo de São Paulo."
         )
 
         p_tab1, p_tab2, p_tab3 = st.tabs(
@@ -515,7 +570,7 @@ if st.session_state.destino_ativo is not None:
             for m in destino["mercados"]:
                 st.write(f"• {m}")
 
-            st.markdown("#### ⛽ Postos de Combustível")
+            st.markdown("#### ⛽ Postos de Gasolina")
             for p in destino["postos"]:
                 st.write(f"• {p}")
 
@@ -532,7 +587,7 @@ if st.session_state.destino_ativo is not None:
                 f"#### 💸 Estimativa para {st.session_state.pessoas} pessoa(s)"
             )
             st.write(
-                f"• ⛽ Combustível aprox. ({custos['km_total']} km • média Flex): **R$ {custos['combustivel']:.2f}**\n"
+                f"• ⛽ Gasolina aprox. ({custos['km_total']} km • média Flex): **R$ {custos['combustivel']:.2f}**\n"
                 f"• 🛣️ Pedágios (ida e volta): **R$ {destino['pedagio_ida_volta']:.2f}**\n"
                 f"• 🅿️ Estacionamento: **R$ {destino['estacionamento']:.2f}**\n"
                 f"• 🍽️ Alimentação + Extras ({st.session_state.pessoas}x): **R$ {(destino['alimentacao_pessoa'] + destino['extra_pessoa']) * st.session_state.pessoas:.2f}**"
@@ -608,7 +663,7 @@ with tab1:
             "Nenhum rolê coube nesses filtros. Toque em **Ajustar Rolê** lá em cima para ampliar!"
         )
     else:
-        st.caption(f"A mostrar **{len(resultados)}** opções dentro do seu perfil:")
+        st.caption(f"Mostrando **{len(resultados)}** opções dentro do seu perfil:")
         for item in resultados:
             with st.container(border=True):
                 st.markdown(
@@ -660,7 +715,7 @@ with tab2:
     mais_barato = d1["nome"] if c1["por_pessoa"] < c2["por_pessoa"] else d2["nome"]
     mais_rapido = d1["nome"] if d1["tempo_horas"] < d2["tempo_horas"] else d2["nome"]
     st.info(
-        f"🏆 **Mais económico:** {mais_barato}  \n"
+        f"🏆 **Mais econômico:** {mais_barato}  \n"
         f"⚡ **Mais perto:** {mais_rapido}"
     )
 
@@ -678,7 +733,7 @@ with tab2:
             1 if d1["tempo_horas"] < d2["tempo_horas"] else 2,
         ),
         (
-            "⛽ Combustível aprox. (Flex) + Pedágio",
+            "⛽ Gasolina aprox. (Flex) + Pedágio",
             f"R$ {c1['combustivel'] + d1['pedagio_ida_volta']:.0f}",
             f"R$ {c2['combustivel'] + d2['pedagio_ida_volta']:.0f}",
             1
