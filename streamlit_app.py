@@ -19,6 +19,9 @@ OURO_ESTRADA = "#F59E0B"
 BRANCO = "#FFFFFF"
 CINZA_TEXTO = "rgba(0, 0, 0, 0.78)"
 
+# Tempo da abertura em segundos
+DURACAO_ABERTURA = 3.0
+
 # Opcional: coloque o arquivo do logo no repo (ex: "logo_quickrole.png")
 LOGO_PATH = Path("logo_quickrole.png")
 
@@ -44,11 +47,11 @@ def render_splash_exclusiva():
         mime = "image/png" if LOGO_PATH.suffix.lower() == ".png" else "image/jpeg"
         logo_html = (
             f"<img src='data:{mime};base64,{b64}' alt='QuickRolê!' "
-            "style='max-width: 240px; width: 68%; height: auto; border-radius: 18px;' />"
+            "style='max-width: 220px; width: 68%; height: auto; border-radius: 18px;' />"
         )
     else:
         svg_tpl = """
-        <svg width="130" height="130" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg width="124" height="124" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="60" cy="60" r="54" fill="#EFF8FF" stroke="__AZUL_AGUA__" stroke-width="2.5" stroke-dasharray="6 6"/>
             <path d="M60 18C41.2223 18 26 33.2223 26 52C26 75.5 60 102 60 102C60 102 94 75.5 94 52C94 33.2223 78.7777 18 60 18Z" fill="__AZUL_ESCURO__"/>
             <circle cx="60" cy="51" r="14" fill="__AZUL_AGUA__"/>
@@ -66,74 +69,79 @@ def render_splash_exclusiva():
     <style>
     [data-testid="collapsedControl"], #MainMenu, footer, header {display: none !important;}
     .block-container {
-        padding: 0 !important;
-        max-width: 100% !important;
+        padding-top: 1.1rem !important;
+        padding-bottom: 2.8rem !important;
+        padding-left: 0.9rem !important;
+        padding-right: 0.9rem !important;
+        max-width: 540px !important;
     }
     @keyframes qrLogoPop {
-        0% { opacity: 0; transform: translateY(22px) scale(0.85); }
-        55% { opacity: 1; transform: translateY(0px) scale(1.04); }
+        0% { opacity: 0; transform: translateY(18px) scale(0.88); }
+        45% { opacity: 1; transform: translateY(0px) scale(1.03); }
         100% { opacity: 1; transform: translateY(0px) scale(1); }
     }
     @keyframes qrTextSlide {
-        0% { opacity: 0; transform: translateY(12px); }
-        40% { opacity: 0; transform: translateY(12px); }
+        0% { opacity: 0; transform: translateY(10px); }
+        35% { opacity: 0; transform: translateY(10px); }
         100% { opacity: 1; transform: translateY(0px); }
     }
     @keyframes qrRoadBar {
         0% { width: 0%; }
         100% { width: 100%; }
     }
-    .qr-splash-screen {
-        min-height: 92vh;
+    .qr-splash-card {
+        min-height: 76vh;
         width: 100%;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         text-align: center;
-        background: radial-gradient(circle at center, #FFFFFF 0%, #F0F9FF 75%, #E0F2FE 100%);
-        padding: 24px;
+        background: radial-gradient(circle at center, #FFFFFF 0%, #F0F9FF 80%, #E0F2FE 100%);
+        border: 1px solid rgba(0, 47, 108, 0.08);
+        border-radius: 22px;
+        padding: 24px 18px;
         box-sizing: border-box;
     }
     .qr-logo-anim {
-        animation: qrLogoPop 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        animation: qrLogoPop 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         display: flex;
         justify-content: center;
         align-items: center;
     }
     .qr-brand-title {
         margin-top: 16px;
-        font-size: 2rem;
+        font-size: 1.9rem;
         font-weight: 800;
         letter-spacing: -0.02em;
         color: __AZUL_ESCURO__;
-        animation: qrTextSlide 1.15s ease forwards;
+        animation: qrTextSlide 1.4s ease forwards;
     }
     .qr-brand-title span {
         color: __OURO_ESTRADA__;
     }
     .qr-brand-sub {
         margin-top: 4px;
-        font-size: 0.95rem;
+        font-size: 0.92rem;
         font-weight: 600;
         color: #475569;
-        animation: qrTextSlide 1.3s ease forwards;
+        animation: qrTextSlide 1.6s ease forwards;
     }
     .qr-progress-wrap {
-        width: 160px;
+        width: 170px;
         height: 4px;
         background: rgba(0, 47, 108, 0.12);
         border-radius: 999px;
         overflow: hidden;
-        margin-top: 22px;
+        margin-top: 24px;
     }
     .qr-progress-fill {
         height: 100%;
         background: linear-gradient(90deg, __AZUL_ESCURO__, __AZUL_AGUA__, __OURO_ESTRADA__);
-        animation: qrRoadBar 1.8s ease-out forwards;
+        animation: qrRoadBar __DURACAO__s linear forwards;
     }
     </style>
-    <div class="qr-splash-screen">
+    <div class="qr-splash-card">
         <div class="qr-logo-anim">__LOGO_HTML__</div>
         <div class="qr-brand-title">QUICK<span>ROLÊ!</span></div>
         <div class="qr-brand-sub">Bate-Volta sem Perrengue</div>
@@ -144,6 +152,7 @@ def render_splash_exclusiva():
         splash_tpl.replace("__AZUL_ESCURO__", AZUL_ESCURO)
         .replace("__AZUL_AGUA__", AZUL_AGUA)
         .replace("__OURO_ESTRADA__", OURO_ESTRADA)
+        .replace("__DURACAO__", f"{DURACAO_ABERTURA:.1f}")
         .replace("__LOGO_HTML__", logo_html)
     )
     st.markdown(splash_html, unsafe_allow_html=True)
@@ -154,7 +163,7 @@ def render_splash_exclusiva():
 # ==============================================================================
 if not st.session_state.abertura_vista:
     render_splash_exclusiva()
-    time.sleep(1.9)
+    time.sleep(DURACAO_ABERTURA)
     st.session_state.abertura_vista = True
     st.rerun()
 
@@ -687,91 +696,4 @@ for d in DESTINOS:
         and d["tempo_horas"] <= st.session_state.tempo_max
         and c["por_pessoa"] <= st.session_state.orcamento_max
     ):
-        resultados.append({**d, **c})
-
-tab1, tab2 = st.tabs(["🧭 Explorar Rolês", "⚔️ Batalha 1x1"])
-
-with tab1:
-    if not resultados:
-        st.warning(
-            "Nenhum rolê coube nesses filtros. Toque em **Ajustar Rolê** lá em cima para ampliar!"
-        )
-    else:
-        st.caption(f"Mostrando **{len(resultados)}** opções dentro do seu perfil:")
-        for item in resultados:
-            with st.container(border=True):
-                st.markdown(
-                    f"<span class='badge-vibe'>{item['vibe']}</span>"
-                    f"<h4 style='margin:0;'>{item['nome']}</h4>"
-                    f"<p style='margin:0; font-size:0.82rem; opacity:0.75;'>📍 {item['regiao']}</p>",
-                    unsafe_allow_html=True,
-                )
-
-                render_kpi_row(
-                    f"{item['tempo_horas']:.1f}h",
-                    f"R$ {item['por_pessoa']:.0f}",
-                    f"{st.session_state.pessoas}x • R$ {item['total_geral']:.0f}",
-                )
-
-                if st.button(
-                    f"Abrir página de {item['nome']} →",
-                    key=f"btn_{item['nome']}",
-                    use_container_width=True,
-                ):
-                    st.session_state.destino_ativo = item["nome"]
-                    st.rerun()
-
-with tab2:
-    nomes = [d["nome"] for d in DESTINOS]
-    col_a, col_b = st.columns(2)
-    esc1 = col_a.selectbox("Opção A", nomes, index=0)
-    esc2 = col_b.selectbox("Opção B", nomes, index=1)
-
-    d1 = next(d for d in DESTINOS if d["nome"] == esc1)
-    d2 = next(d for d in DESTINOS if d["nome"] == esc2)
-    c1 = calcular_custos(d1, st.session_state.pessoas)
-    c2 = calcular_custos(d2, st.session_state.pessoas)
-
-    mais_barato = d1["nome"] if c1["por_pessoa"] < c2["por_pessoa"] else d2["nome"]
-    mais_rapido = d1["nome"] if d1["tempo_horas"] < d2["tempo_horas"] else d2["nome"]
-    st.info(
-        f"🏆 **Mais econômico:** {mais_barato}  \n"
-        f"⚡ **Mais perto:** {mais_rapido}"
-    )
-
-    for titulo, val1, val2, melhor in [
-        (
-            "💸 Custo por pessoa",
-            f"R$ {c1['por_pessoa']:.0f}",
-            f"R$ {c2['por_pessoa']:.0f}",
-            1 if c1["por_pessoa"] < c2["por_pessoa"] else 2,
-        ),
-        (
-            "⏱️ Tempo de estrada",
-            f"{d1['tempo_horas']:.1f}h ({d1['distancia_km']} km)",
-            f"{d2['tempo_horas']:.1f}h ({d2['distancia_km']} km)",
-            1 if d1["tempo_horas"] < d2["tempo_horas"] else 2,
-        ),
-        (
-            "⛽ Gasolina aprox. (Flex) + Pedágio",
-            f"R$ {c1['combustivel'] + d1['pedagio_ida_volta']:.0f}",
-            f"R$ {c2['combustivel'] + d2['pedagio_ida_volta']:.0f}",
-            1
-            if (c1["combustivel"] + d1["pedagio_ida_volta"])
-            < (c2["combustivel"] + d2["pedagio_ida_volta"])
-            else 2,
-        ),
-    ]:
-        with st.container(border=True):
-            st.caption(titulo)
-            ca, cb = st.columns(2)
-            ca.markdown(f"**{d1['nome']}**  \n{val1} <span class='winner-tag'>{'✅' if melhor == 1 else ''}</span>", unsafe_allow_html=True)
-            cb.markdown(f"**{d2['nome']}**  \n{val2} <span class='winner-tag'>{'✅' if melhor == 2 else ''}</span>", unsafe_allow_html=True)
-
-    b_col1, b_col2 = st.columns(2)
-    if b_col1.button(f"Ver {d1['nome']} →", key="bat_btn_1", use_container_width=True):
-        st.session_state.destino_ativo = d1["nome"]
-        st.rerun()
-    if b_col2.button(f"Ver {d2['nome']} →", key="bat_btn_2", use_container_width=True):
-        st.session_state.destino_ativo = d2["nome"]
-        st.rerun()
+        resultados.append
