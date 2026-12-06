@@ -1069,4 +1069,4 @@ if st.session_state.destino_ativo is not None:
             for passo in destino["roteiro"]:
                 st.write(f"• {passo}")
             st.info(f"💡 **Dica de ouro:** {destino['dica_ouro']}")
-            st.warning(
+            st.warning("Nenhum rolê coube nesses filtros. Abra **Ajustar Rolê** para ampliar distância (km), tempo ou orçamento.")
