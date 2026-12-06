@@ -1,7 +1,6 @@
 import base64
 from pathlib import Path
 import time
-import urllib.parse
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -67,7 +66,7 @@ def obter_mini_logo_html(tamanho_px=28):
             f"border-radius:7px; vertical-align:middle; display:inline-block;' />"
         )
 
-    svg_mini = (
+    return (
         f"<svg width='{tamanho_px}' height='{tamanho_px}' viewBox='0 0 120 120' "
         "fill='none' xmlns='http://www.w3.org/2000/svg' "
         "style='vertical-align:middle; display:inline-block;'>"
@@ -77,7 +76,6 @@ def obter_mini_logo_html(tamanho_px=28):
         f"<path d='M20 77C40 66 76 58 99 38' stroke='{OURO_ESTRADA}' stroke-width='7' stroke-linecap='round'/>"
         "</svg>"
     )
-    return svg_mini
 
 
 def render_splash_exclusiva():
@@ -89,19 +87,14 @@ def render_splash_exclusiva():
             "style='max-width: 220px; width: 68%; height: auto; border-radius: 18px;' />"
         )
     else:
-        svg_tpl = """
-        <svg width="128" height="128" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="60" cy="60" r="54" fill="#EFF8FF" stroke="__AZUL_AGUA__" stroke-width="2.5" stroke-dasharray="6 6"/>
-            <path d="M60 18C41.2223 18 26 33.2223 26 52C26 75.5 60 102 60 102C60 102 94 75.5 94 52C94 33.2223 78.7777 18 60 18Z" fill="__AZUL_ESCURO__"/>
-            <circle cx="60" cy="51" r="14" fill="__AZUL_AGUA__"/>
-            <path d="M16 78C38 66 78 58 102 36" stroke="__OURO_ESTRADA__" stroke-width="6" stroke-linecap="round"/>
-            <path d="M90 34L104 35L101 49" stroke="__OURO_ESTRADA__" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        """
         logo_html = (
-            svg_tpl.replace("__AZUL_AGUA__", AZUL_AGUA)
-            .replace("__AZUL_ESCURO__", AZUL_ESCURO)
-            .replace("__OURO_ESTRADA__", OURO_ESTRADA)
+            f"<svg width='128' height='128' viewBox='0 0 120 120' fill='none' xmlns='http://www.w3.org/2000/svg'>"
+            f"<circle cx='60' cy='60' r='54' fill='#EFF8FF' stroke='{AZUL_AGUA}' stroke-width='2.5' stroke-dasharray='6 6'/>"
+            f"<path d='M60 18C41.2223 18 26 33.2223 26 52C26 75.5 60 102 60 102C60 102 94 75.5 94 52C94 33.2223 78.7777 18 60 18Z' fill='{AZUL_ESCURO}'/>"
+            f"<circle cx='60' cy='51' r='14' fill='{AZUL_AGUA}'/>"
+            f"<path d='M16 78C38 66 78 58 102 36' stroke='{OURO_ESTRADA}' stroke-width='6' stroke-linecap='round'/>"
+            f"<path d='M90 34L104 35L101 49' stroke='{OURO_ESTRADA}' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/>"
+            f"</svg>"
         )
 
     st.markdown(
@@ -109,77 +102,69 @@ def render_splash_exclusiva():
         unsafe_allow_html=True,
     )
 
-    splash_tpl = """
-    <style>
-    [data-testid="collapsedControl"], #MainMenu, footer, header {display: none !important;}
-    .block-container {
-        padding-top: 0 !important;
-        padding-bottom: 0 !important;
-        padding-left: 0.9rem !important;
-        padding-right: 0.9rem !important;
-        max-width: 540px !important;
-        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
-    }
-    @keyframes qrLogoFlow {
-        0% { opacity: 0; transform: translateY(16px) scale(0.9); }
-        45% { opacity: 1; transform: translateY(0px) scale(1.02); }
-        100% { opacity: 1; transform: translateY(-2px) scale(1); }
-    }
-    @keyframes qrTextFlow {
-        0% { opacity: 0; transform: translateY(10px); }
-        25% { opacity: 0; transform: translateY(10px); }
-        100% { opacity: 1; transform: translateY(0px); }
-    }
-    .qr-splash-screen {
-        min-height: 100dvh;
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        background: radial-gradient(circle at center, #FFFFFF 0%, #F4FAFF 78%, #E6F4FE 100%);
-        padding: 24px 18px;
-        box-sizing: border-box;
-        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-    .qr-logo-anim {
-        animation: qrLogoFlow 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-    }
-    .qr-brand-title {
-        margin-top: 18px;
-        font-size: 1.9rem;
-        font-weight: 800;
-        letter-spacing: -0.03em;
-        color: __AZUL_ESCURO__;
-        animation: qrTextFlow 1.8s ease forwards;
-    }
-    .qr-brand-title span {
-        color: __OURO_ESTRADA__;
-    }
-    .qr-brand-sub {
-        margin-top: 6px;
-        font-size: 0.96rem;
-        font-weight: 500;
-        color: #475569;
-        animation: qrTextFlow 2.0s ease forwards;
-    }
-    </style>
-    <div class="qr-splash-screen">
-        <div class="qr-logo-anim">__LOGO_HTML__</div>
-        <div class="qr-brand-title">QUIKROLÊ <span>SP</span></div>
-        <div class="qr-brand-sub">Bate-volta saindo de SP • Sem perrengue</div>
-    </div>
-    """
-    splash_html = (
-        splash_tpl.replace("__AZUL_ESCURO__", AZUL_ESCURO)
-        .replace("__AZUL_AGUA__", AZUL_AGUA)
-        .replace("__OURO_ESTRADA__", OURO_ESTRADA)
-        .replace("__LOGO_HTML__", logo_html)
-    )
+    splash_html = "\n".join([
+        "<style>",
+        "[data-testid='collapsedControl'], #MainMenu, footer, header {display: none !important;}",
+        ".block-container {",
+        "    padding-top: 0 !important;",
+        "    padding-bottom: 0 !important;",
+        "    padding-left: 0.9rem !important;",
+        "    padding-right: 0.9rem !important;",
+        "    max-width: 540px !important;",
+        "    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;",
+        "}",
+        "@keyframes qrLogoFlow {",
+        "    0% { opacity: 0; transform: translateY(16px) scale(0.9); }",
+        "    45% { opacity: 1; transform: translateY(0px) scale(1.02); }",
+        "    100% { opacity: 1; transform: translateY(-2px) scale(1); }",
+        "}",
+        "@keyframes qrTextFlow {",
+        "    0% { opacity: 0; transform: translateY(10px); }",
+        "    25% { opacity: 0; transform: translateY(10px); }",
+        "    100% { opacity: 1; transform: translateY(0px); }",
+        "}",
+        ".qr-splash-screen {",
+        "    min-height: 100dvh;",
+        "    width: 100%;",
+        "    display: flex;",
+        "    flex-direction: column;",
+        "    align-items: center;",
+        "    justify-content: center;",
+        "    text-align: center;",
+        "    background: radial-gradient(circle at center, #FFFFFF 0%, #F4FAFF 78%, #E6F4FE 100%);",
+        "    padding: 24px 18px;",
+        "    box-sizing: border-box;",
+        "    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;",
+        "}",
+        ".qr-logo-anim {",
+        "    animation: qrLogoFlow 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;",
+        "    display: flex;",
+        "    justify-content: center;",
+        "    align-items: center;",
+        "}",
+        ".qr-brand-title {",
+        "    margin-top: 18px;",
+        "    font-size: 1.9rem;",
+        "    font-weight: 800;",
+        "    letter-spacing: -0.03em;",
+        f"    color: {AZUL_ESCURO};",
+        "    animation: qrTextFlow 1.8s ease forwards;",
+        "}",
+        f".qr-brand-title span {{ color: {OURO_ESTRADA}; }}",
+        ".qr-brand-sub {",
+        "    margin-top: 6px;",
+        "    font-size: 0.96rem;",
+        "    font-weight: 500;",
+        "    color: #475569;",
+        "    animation: qrTextFlow 2.0s ease forwards;",
+        "}",
+        "</style>",
+        "<div class='qr-splash-screen'>",
+        f"    <div class='qr-logo-anim'>{logo_html}</div>",
+        "    <div class='qr-brand-title'>QUIKROLÊ <span>SP</span></div>",
+        "    <div class='qr-brand-sub'>Bate-volta saindo de SP • Sem perrengue</div>",
+        "</div>",
+    ])
     st.markdown(splash_html, unsafe_allow_html=True)
 
 
@@ -192,185 +177,154 @@ if not st.session_state.abertura_vista:
     st.session_state.abertura_vista = True
     st.rerun()
 
-# Carrega fonte Plus Jakarta Sans sem quebrar o bloco <style>
 st.markdown(
     '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">',
     unsafe_allow_html=True,
 )
 
-# CSS Mobile-First + Plus Jakarta Sans + Cores do Logo + Trava contra seleção/cópia casual
-app_css_tpl = """
-<style>
-html, body, .stApp, .stMarkdown, p, h1, h2, h3, h4, h5, h6, li, span, div, button, input, label, select, textarea {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-}
-.block-container {
-    padding-top: 1.1rem !important;
-    padding-bottom: 2.8rem !important;
-    padding-left: 0.9rem !important;
-    padding-right: 0.9rem !important;
-    max-width: 540px !important;
-}
-[data-testid="collapsedControl"] {display: none;}
-#MainMenu {visibility: hidden;}
-footer {visibility: hidden;}
-
-/* Trava de seleção de texto e toque longo (mobile/desktop) */
-body, .stApp, .stMarkdown, p, h1, h2, h3, h4, li, span, div {
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
-    -webkit-touch-callout: none;
-}
-
-/* Destaque visual claro para pills selecionados */
-div[data-testid="stPills"] button[aria-pressed="true"] {
-    background-color: __AZUL_ESCURO__ !important;
-    color: __BRANCO__ !important;
-    border-color: __AZUL_ESCURO__ !important;
-    font-weight: 600 !important;
-}
-div[data-testid="stPills"] button[aria-pressed="false"] {
-    background-color: rgba(27, 189, 243, 0.10) !important;
-    color: __AZUL_ESCURO__ !important;
-    border-color: rgba(27, 189, 243, 0.45) !important;
-    font-weight: 500 !important;
-}
-
-/* Badge de Vibe em Azul Água com fonte branca */
-.badge-vibe {
-    display: inline-block;
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 3px 10px;
-    border-radius: 999px;
-    background-color: __AZUL_AGUA__;
-    color: __BRANCO__;
-    margin-bottom: 4px;
-}
-
-/* Cabeçalho com mini marca */
-.brand-header {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    margin: 0;
-}
-.brand-header-title {
-    margin: 0;
-    font-size: 1.5rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: __AZUL_ESCURO__;
-    line-height: 1.15;
-}
-.brand-header-title span {
-    color: __OURO_ESTRADA__;
-}
-
-/* Botões secundários (topo e cards) em Azul Água com fonte branca */
-div[data-testid="stVerticalBlock"] button[kind="secondary"] {
-    background-color: __AZUL_AGUA__;
-    color: __BRANCO__;
-    border: none;
-    font-weight: 600;
-}
-div[data-testid="stVerticalBlock"] button[kind="secondary"]:hover {
-    background-color: #18a9d9;
-    color: __BRANCO__;
-}
-
-/* Botão primário (rodapé) em Azul Escuro com fonte branca */
-div.stButton > button[kind="primary"] {
-    background-color: __AZUL_ESCURO__;
-    color: __BRANCO__;
-    border: none;
-    font-weight: 600;
-}
-div.stButton > button[kind="primary"]:hover {
-    background-color: #002151;
-    color: __BRANCO__;
-}
-
-.kpi-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    margin: 10px 0 10px 0;
-}
-.kpi-box {
-    flex: 1;
-    background-color: rgba(128, 128, 128, 0.08);
-    border-radius: 10px;
-    padding: 8px 6px;
-    text-align: center;
-}
-.kpi-label {
-    font-size: 0.72rem;
-    font-weight: 500;
-    opacity: 0.75;
-    margin-bottom: 2px;
-}
-.kpi-value {
-    font-size: 1.02rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-}
-
-[data-testid="stMetricLabel"] {
-    color: __CINZA_TEXTO__;
-    font-size: 0.8rem;
-    font-weight: 500;
-}
-[data-testid="stMetricValue"] {
-    color: __AZUL_ESCURO__;
-    font-weight: 700;
-}
-
-.winner-tag {
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: __AZUL_AGUA__;
-}
-
-[data-testid="stAlert"] {
-    background-color: rgba(27, 189, 243, 0.05);
-    border-color: __AZUL_AGUA__;
-    color: __CINZA_TEXTO__;
-}
-</style>
-"""
-app_css = (
-    app_css_tpl.replace("__AZUL_ESCURO__", AZUL_ESCURO)
-    .replace("__AZUL_AGUA__", AZUL_AGUA)
-    .replace("__OURO_ESTRADA__", OURO_ESTRADA)
-    .replace("__BRANCO__", BRANCO)
-    .replace("__CINZA_TEXTO__", CINZA_TEXTO)
-)
+app_css = "\n".join([
+    "<style>",
+    "html, body, .stApp, .stMarkdown, p, h1, h2, h3, h4, h5, h6, li, span, div, button, input, label, select, textarea {",
+    "    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;",
+    "}",
+    ".block-container {",
+    "    padding-top: 1.1rem !important;",
+    "    padding-bottom: 2.8rem !important;",
+    "    padding-left: 0.9rem !important;",
+    "    padding-right: 0.9rem !important;",
+    "    max-width: 540px !important;",
+    "}",
+    "[data-testid='collapsedControl'] {display: none;}",
+    "#MainMenu {visibility: hidden;}",
+    "footer {visibility: hidden;}",
+    "body, .stApp, .stMarkdown, p, h1, h2, h3, h4, li, span, div {",
+    "    -webkit-user-select: none;",
+    "    -moz-user-select: none;",
+    "    -ms-user-select: none;",
+    "    user-select: none;",
+    "    -webkit-touch-callout: none;",
+    "}",
+    "div[data-testid='stPills'] button[aria-pressed='true'] {",
+    f"    background-color: {AZUL_ESCURO} !important;",
+    f"    color: {BRANCO} !important;",
+    f"    border-color: {AZUL_ESCURO} !important;",
+    "    font-weight: 600 !important;",
+    "}",
+    "div[data-testid='stPills'] button[aria-pressed='false'] {",
+    "    background-color: rgba(27, 189, 243, 0.10) !important;",
+    f"    color: {AZUL_ESCURO} !important;",
+    "    border-color: rgba(27, 189, 243, 0.45) !important;",
+    "    font-weight: 500 !important;",
+    "}",
+    ".badge-vibe {",
+    "    display: inline-block;",
+    "    font-size: 0.75rem;",
+    "    font-weight: 600;",
+    "    padding: 3px 10px;",
+    "    border-radius: 999px;",
+    f"    background-color: {AZUL_AGUA};",
+    f"    color: {BRANCO};",
+    "    margin-bottom: 4px;",
+    "}",
+    ".brand-header {",
+    "    display: flex;",
+    "    align-items: center;",
+    "    gap: 9px;",
+    "    margin: 0;",
+    "}",
+    ".brand-header-title {",
+    "    margin: 0;",
+    "    font-size: 1.5rem;",
+    "    font-weight: 800;",
+    "    letter-spacing: -0.02em;",
+    f"    color: {AZUL_ESCURO};",
+    "    line-height: 1.15;",
+    "}",
+    f".brand-header-title span {{ color: {OURO_ESTRADA}; }}",
+    "div[data-testid='stVerticalBlock'] button[kind='secondary'] {",
+    f"    background-color: {AZUL_AGUA};",
+    f"    color: {BRANCO};",
+    "    border: none;",
+    "    font-weight: 600;",
+    "}",
+    "div[data-testid='stVerticalBlock'] button[kind='secondary']:hover {",
+    "    background-color: #18a9d9;",
+    f"    color: {BRANCO};",
+    "}",
+    "div.stButton > button[kind='primary'] {",
+    f"    background-color: {AZUL_ESCURO};",
+    f"    color: {BRANCO};",
+    "    border: none;",
+    "    font-weight: 600;",
+    "}",
+    "div.stButton > button[kind='primary']:hover {",
+    "    background-color: #002151;",
+    f"    color: {BRANCO};",
+    "}",
+    ".kpi-row {",
+    "    display: flex;",
+    "    justify-content: space-between;",
+    "    gap: 8px;",
+    "    margin: 10px 0 10px 0;",
+    "}",
+    ".kpi-box {",
+    "    flex: 1;",
+    "    background-color: rgba(128, 128, 128, 0.08);",
+    "    border-radius: 10px;",
+    "    padding: 8px 6px;",
+    "    text-align: center;",
+    "}",
+    ".kpi-label {",
+    "    font-size: 0.72rem;",
+    "    font-weight: 500;",
+    "    opacity: 0.75;",
+    "    margin-bottom: 2px;",
+    "}",
+    ".kpi-value {",
+    "    font-size: 1.02rem;",
+    "    font-weight: 700;",
+    "    letter-spacing: -0.01em;",
+    "}",
+    "[data-testid='stMetricLabel'] {",
+    f"    color: {CINZA_TEXTO};",
+    "    font-size: 0.8rem;",
+    "    font-weight: 500;",
+    "}",
+    "[data-testid='stMetricValue'] {",
+    f"    color: {AZUL_ESCURO};",
+    "    font-weight: 700;",
+    "}",
+    ".winner-tag {",
+    "    font-size: 0.9rem;",
+    "    font-weight: 700;",
+    f"    color: {AZUL_AGUA};",
+    "}",
+    "[data-testid='stAlert'] {",
+    "    background-color: rgba(27, 189, 243, 0.05);",
+    f"    border-color: {AZUL_AGUA};",
+    f"    color: {CINZA_TEXTO};",
+    "}",
+    "</style>",
+])
 st.markdown(app_css, unsafe_allow_html=True)
 
-# Bloqueio leve de botão direito e atalhos comuns de cópia
 components.html(
-    """
-    <script>
-    const parentDoc = window.parent.document;
-    if (!parentDoc.dataset.quikroleGuardsAttached) {
-        parentDoc.dataset.quikroleGuardsAttached = 'true';
-        parentDoc.addEventListener('contextmenu', event => event.preventDefault());
-        parentDoc.addEventListener('keydown', function(e) {
-            if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C' || e.key === 'u' || e.key === 'U')) {
-                e.preventDefault();
-            }
-        });
-    }
-    </script>
-    """,
+    "<script>"
+    "const parentDoc = window.parent.document;"
+    "if (!parentDoc.dataset.quikroleGuardsAttached) {"
+    "  parentDoc.dataset.quikroleGuardsAttached = 'true';"
+    "  parentDoc.addEventListener('contextmenu', event => event.preventDefault());"
+    "  parentDoc.addEventListener('keydown', function(e) {"
+    "    if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C' || e.key === 'u' || e.key === 'U')) {"
+    "      e.preventDefault();"
+    "    }"
+    "  });"
+    "}"
+    "</script>",
     height=0,
     width=0,
 )
 
-# Base ampla de destinos com saída padrão de São Paulo (capital)
 DESTINOS = [
     {
         "nome": "Praia do Gonzaga",
@@ -903,28 +857,17 @@ def calcular_custos(d, pessoas):
 
 
 def render_kpi_row(tempo_txt, pessoa_txt, grupo_txt):
-    kpi_tpl = """
-    <div class="kpi-row">
-        <div class="kpi-box">
-            <div class="kpi-label">⏱️ Estrada</div>
-            <div class="kpi-value">__TEMPO__</div>
-        </div>
-        <div class="kpi-box">
-            <div class="kpi-label">💸 Por pessoa</div>
-            <div class="kpi-value">__PESSOA__</div>
-        </div>
-        <div class="kpi-box">
-            <div class="kpi-label">👥 Grupo</div>
-            <div class="kpi-value">__GRUPO__</div>
-        </div>
-    </div>
-    """
-    st.markdown(
-        kpi_tpl.replace("__TEMPO__", tempo_txt)
-        .replace("__PESSOA__", pessoa_txt)
-        .replace("__GRUPO__", grupo_txt),
-        unsafe_allow_html=True,
+    kpi_html = (
+        "<div class='kpi-row'>"
+        "<div class='kpi-box'><div class='kpi-label'>⏱️ Estrada</div>"
+        f"<div class='kpi-value'>{tempo_txt}</div></div>"
+        "<div class='kpi-box'><div class='kpi-label'>💸 Por pessoa</div>"
+        f"<div class='kpi-value'>{pessoa_txt}</div></div>"
+        "<div class='kpi-box'><div class='kpi-label'>👥 Grupo</div>"
+        f"<div class='kpi-value'>{grupo_txt}</div></div>"
+        "</div>"
     )
+    st.markdown(kpi_html, unsafe_allow_html=True)
 
 
 def obter_urls_rota(destino):
@@ -970,20 +913,160 @@ def render_mapa_rota_interativo(destino):
     )
     orig_lat = st.session_state.user_lat if tem_gps else ORIGEM_SP_LAT
     orig_lon = st.session_state.user_lon if tem_gps else ORIGEM_SP_LON
-    orig_nome = "Você (GPS)" if tem_gps else "São Paulo (SP)"
+    orig_nome = ("Você (GPS)" if tem_gps else "São Paulo (SP)").replace('"', "")
+    dest_nome = destino["nome"].replace('"', "")
+    dest_lat = destino["lat"]
+    dest_lon = destino["lon"]
 
-    map_tpl = """
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-      <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-      <style>
-        html, body, #map {
-          height: 100%;
-          width: 100%;
-          margin: 0;
-          padding: 0;
-          border-radius: 12px;
-          font-family:
+    html_map = "\n".join([
+        "<!DOCTYPE html>",
+        "<html>",
+        "<head>",
+        "<meta name='viewport' content='width=device-width, initial-scale=1.0'>",
+        "<link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'/>",
+        "<script src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'></script>",
+        "<style>",
+        "html, body, #map { height: 100%; width: 100%; margin: 0; padding: 0; border-radius: 12px; font-family: 'Plus Jakarta Sans', sans-serif; }",
+        ".gps-btn { position: absolute; top: 10px; right: 10px; z-index: 999; background: #FFFFFF; color: #002F6C; border: 1px solid rgba(0,47,108,0.2); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }",
+        "</style>",
+        "</head>",
+        "<body>",
+        "<button class='gps-btn' onclick='usarMeuLocal()'>📍 Meu local</button>",
+        "<div id='map'></div>",
+        "<script>",
+        f"const origLat = {orig_lat};",
+        f"const origLon = {orig_lon};",
+        f"const destLat = {dest_lat};",
+        f"const destLon = {dest_lon};",
+        f'const origNome = "{orig_nome}";',
+        f'const destNome = "{dest_nome}";',
+        "const map = L.map('map');",
+        "L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(map);",
+        "L.circleMarker([origLat, origLon], { radius: 7, color: '#002F6C', fillColor: '#1BBDF3', fillOpacity: 1, weight: 2.5 }).addTo(map).bindPopup('<b>Origem:</b> ' + origNome);",
+        "L.circleMarker([destLat, destLon], { radius: 8, color: '#002F6C', fillColor: '#F59E0B', fillOpacity: 1, weight: 2.5 }).addTo(map).bindPopup('<b>Destino:</b> ' + destNome);",
+        "const linha = L.polyline([[origLat, origLon], [destLat, destLon]], { color: '#002F6C', weight: 3.5, dashArray: '8, 8' }).addTo(map);",
+        "map.fitBounds(linha.getBounds(), { padding: [28, 28] });",
+        "function usarMeuLocal() {",
+        "  if (!navigator.geolocation) { alert('Seu navegador não suporta geolocalização.'); return; }",
+        "  navigator.geolocation.getCurrentPosition(",
+        "    (pos) => {",
+        "      const lat = pos.coords.latitude.toFixed(6);",
+        "      const lon = pos.coords.longitude.toFixed(6);",
+        "      const url = new URL(window.parent.location.href);",
+        "      url.searchParams.set('qlat', lat);",
+        "      url.searchParams.set('qlon', lon);",
+        "      window.parent.location.href = url.toString();",
+        "    },",
+        "    () => { alert('Não foi possível acessar sua localização. Mantendo São Paulo (SP) como referência.'); }",
+        "  );",
+        "}",
+        "</script>",
+        "</body>",
+        "</html>",
+    ])
+    components.html(html_map, height=260)
+
+
+qp = st.query_params
+if "qlat" in qp and "qlon" in qp:
+    try:
+        st.session_state.user_lat = float(qp["qlat"])
+        st.session_state.user_lon = float(qp["qlon"])
+    except ValueError:
+        pass
+
+
+# ==============================================================================
+# VISÃO 2: PÁGINA COMPLETA DO ROLÊ SELECIONADO
+# ==============================================================================
+if st.session_state.destino_ativo is not None:
+    destino = next(
+        (d for d in DESTINOS if d["nome"] == st.session_state.destino_ativo),
+        None,
+    )
+    if destino:
+        nav_col1, nav_col2 = st.columns([1.2, 1.8])
+        nav_col1.button(
+            "← Voltar",
+            key="btn_top_voltar",
+            on_click=voltar_inicio,
+            use_container_width=True,
+        )
+        nav_col2.button(
+            "Início • QUIKROLÊ SP",
+            key="btn_top_home",
+            on_click=voltar_inicio,
+            use_container_width=True,
+        )
+
+        st.divider()
+
+        custos = calcular_custos(destino, st.session_state.pessoas)
+        gmaps_url, waze_url, origem_desc = obter_urls_rota(destino)
+
+        st.markdown(
+            f"<span class='badge-vibe'>{destino['vibe']}</span>"
+            f"<h2 style='margin:0; color:{AZUL_ESCURO};'>{destino['nome']}</h2>"
+            f"<p style='margin:0 0 12px 0; font-size:0.95rem; opacity:0.9;'>📍 {destino['regiao']} • Via {destino['rodovia']}</p>",
+            unsafe_allow_html=True,
+        )
+
+        render_kpi_row(
+            f"{destino['tempo_horas']:.1f}h ({destino['distancia_km']}km)",
+            f"R$ {custos['por_pessoa']:.0f}",
+            f"{st.session_state.pessoas}x • R$ {custos['total_geral']:.0f}",
+        )
+
+        st.markdown(f"### 🗺️ Rota até {destino['nome']}")
+        st.caption(
+            f"Partida na navegação: **{origem_desc}** • Referência no mapa: São Paulo (SP)."
+        )
+        render_mapa_rota_interativo(destino)
+
+        if st.button(
+            "Iniciar rota",
+            key="btn_iniciar_rota",
+            type="primary",
+            use_container_width=True,
+        ):
+            st.session_state.mostrar_escolha_rota = (
+                not st.session_state.mostrar_escolha_rota
+            )
+
+        if st.session_state.mostrar_escolha_rota:
+            st.caption("Escolha o aplicativo (ele usará sua localização atual):")
+            col_m1, col_m2 = st.columns(2)
+            col_m1.link_button(
+                "Google Maps",
+                gmaps_url,
+                use_container_width=True,
+            )
+            col_m2.link_button(
+                "Waze",
+                waze_url,
+                use_container_width=True,
+            )
+
+        p_tab1, p_tab2, p_tab3 = st.tabs(
+            ["🏪 Onde Ir & Apoio", "⏱️ Roteiro", "💰 Custos"]
+        )
+
+        with p_tab1:
+            st.markdown(f"#### 🍽️ Restaurantes & Onde Comer em {destino['nome']}")
+            for r in destino["restaurantes"]:
+                st.write(f"• {r}")
+
+            st.markdown("#### 🛒 Mercados & Conveniência")
+            for m in destino["mercados"]:
+                st.write(f"• {m}")
+
+            st.markdown("#### ⛽ Postos de Combustível")
+            for p in destino["postos"]:
+                st.write(f"• {p}")
+
+        with p_tab2:
+            st.markdown(f"#### 🕒 Cronograma Anti-Perrengue em {destino['nome']}")
+            for passo in destino["roteiro"]:
+                st.write(f"• {passo}")
+            st.info(f"💡 **Dica de ouro:** {destino['dica_ouro']}")
+            st.warning(
