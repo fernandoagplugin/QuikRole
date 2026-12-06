@@ -197,3 +197,791 @@ if not st.session_state.abertura_vista:
         width=0,
     )
     st.stop()
+st.markdown(
+    '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">',
+    unsafe_allow_html=True,
+)
+
+app_css = "\n".join([
+    "<style>",
+    "html, body, .stApp, .stMarkdown, p, h1, h2, h3, h4, h5, h6, li, span, div, button, input, label, select, textarea {",
+    "    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;",
+    "}",
+    ".block-container {",
+    "    padding-top: 1.1rem !important;",
+    "    padding-bottom: 2.8rem !important;",
+    "    padding-left: 0.9rem !important;",
+    "    padding-right: 0.9rem !important;",
+    "    max-width: 540px !important;",
+    "}",
+    "[data-testid='collapsedControl'] {display: none;}",
+    "#MainMenu {visibility: hidden;}",
+    "footer {visibility: hidden;}",
+    "body, .stApp, .stMarkdown, p, h1, h2, h3, h4, li, span, div {",
+    "    -webkit-user-select: none;",
+    "    -moz-user-select: none;",
+    "    -ms-user-select: none;",
+    "    user-select: none;",
+    "    -webkit-touch-callout: none;",
+    "}",
+    "div[data-testid='stPills'] button[aria-pressed='true'] {",
+    f"    background-color: {AZUL_ESCURO} !important;",
+    f"    color: {BRANCO} !important;",
+    f"    border-color: {AZUL_ESCURO} !important;",
+    "    font-weight: 600 !important;",
+    "}",
+    "div[data-testid='stPills'] button[aria-pressed='false'] {",
+    "    background-color: rgba(27, 189, 243, 0.10) !important;",
+    f"    color: {AZUL_ESCURO} !important;",
+    "    border-color: rgba(27, 189, 243, 0.45) !important;",
+    "    font-weight: 500 !important;",
+    "}",
+    ".badge-vibe {",
+    "    display: inline-block;",
+    "    font-size: 0.75rem;",
+    "    font-weight: 600;",
+    "    padding: 3px 10px;",
+    "    border-radius: 999px;",
+    f"    background-color: {AZUL_AGUA};",
+    f"    color: {BRANCO};",
+    "    margin-bottom: 4px;",
+    "}",
+    ".brand-header {",
+    "    display: flex;",
+    "    align-items: center;",
+    "    gap: 9px;",
+    "    margin: 0;",
+    "}",
+    ".brand-header-title {",
+    "    margin: 0;",
+    "    font-size: 1.5rem;",
+    "    font-weight: 800;",
+    "    letter-spacing: -0.02em;",
+    f"    color: {AZUL_ESCURO};",
+    "    line-height: 1.15;",
+    "}",
+    f".brand-header-title span {{ color: {OURO_ESTRADA}; }}",
+    "div[data-testid='stVerticalBlock'] button[kind='secondary'] {",
+    f"    background-color: {AZUL_AGUA};",
+    f"    color: {BRANCO};",
+    "    border: none;",
+    "    font-weight: 600;",
+    "}",
+    "div[data-testid='stVerticalBlock'] button[kind='secondary']:hover {",
+    "    background-color: #18a9d9;",
+    f"    color: {BRANCO};",
+    "}",
+    "div.stButton > button[kind='primary'] {",
+    f"    background-color: {AZUL_ESCURO};",
+    f"    color: {BRANCO};",
+    "    border: none;",
+    "    font-weight: 600;",
+    "}",
+    "div.stButton > button[kind='primary']:hover {",
+    "    background-color: #002151;",
+    f"    color: {BRANCO};",
+    "}",
+    ".kpi-row {",
+    "    display: flex;",
+    "    justify-content: space-between;",
+    "    gap: 8px;",
+    "    margin: 10px 0 10px 0;",
+    "}",
+    ".kpi-box {",
+    "    flex: 1;",
+    "    background-color: rgba(128, 128, 128, 0.08);",
+    "    border-radius: 10px;",
+    "    padding: 8px 6px;",
+    "    text-align: center;",
+    "}",
+    ".kpi-label {",
+    "    font-size: 0.72rem;",
+    "    font-weight: 500;",
+    "    opacity: 0.75;",
+    "    margin-bottom: 2px;",
+    "}",
+    ".kpi-value {",
+    "    font-size: 1.02rem;",
+    "    font-weight: 700;",
+    "    letter-spacing: -0.01em;",
+    "}",
+    "[data-testid='stMetricLabel'] {",
+    f"    color: {CINZA_TEXTO};",
+    "    font-size: 0.8rem;",
+    "    font-weight: 500;",
+    "}",
+    "[data-testid='stMetricValue'] {",
+    f"    color: {AZUL_ESCURO};",
+    "    font-weight: 700;",
+    "}",
+    ".winner-tag {",
+    "    font-size: 0.9rem;",
+    "    font-weight: 700;",
+    f"    color: {AZUL_AGUA};",
+    "}",
+    "[data-testid='stAlert'] {",
+    "    background-color: rgba(27, 189, 243, 0.05);",
+    f"    border-color: {AZUL_AGUA};",
+    f"    color: {CINZA_TEXTO};",
+    "}",
+    "</style>",
+])
+st.markdown(app_css, unsafe_allow_html=True)
+
+components.html(
+    "<script>"
+    "const parentDoc = window.parent.document;"
+    "if (!parentDoc.dataset.quikroleGuardsAttached) {"
+    "  parentDoc.dataset.quikroleGuardsAttached = 'true';"
+    "  parentDoc.addEventListener('contextmenu', event => event.preventDefault());"
+    "  parentDoc.addEventListener('keydown', function(e) {"
+    "    if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C' || e.key === 'u' || e.key === 'U')) {"
+    "      e.preventDefault();"
+    "    }"
+    "  });"
+    "}"
+    "</script>",
+    height=0,
+    width=0,
+)
+
+DESTINOS = [
+    {
+        "nome": "Praia do Gonzaga",
+        "regiao": "Litoral Sul • Santos",
+        "vibe": "Praia & Mar",
+        "distancia_km": 72,
+        "tempo_horas": 1.3,
+        "pedagio_ida_volta": 58.00,
+        "estacionamento": 35.00,
+        "alimentacao_pessoa": 75.00,
+        "extra_pessoa": 25.00,
+        "rodovia": "Imigrantes ou Anchieta",
+        "lat": -23.9669,
+        "lon": -46.3322,
+        "maps_query": "Praia+do+Gonzaga+Santos+SP",
+        "alerta": "Trânsito intenso na chegada a Santos nos fins de semana e feriados.",
+        "dica_ouro": "Ótima estrutura urbana, jardins da orla e fácil acesso a cafés e restaurantes.",
+        "plano_b": "Shoppings na orla, aquário ou museus da cidade.",
+        "restaurantes": [
+            "Restaurantes e cafés da Av. Ana Costa e orla do Gonzaga",
+            "Opções de frutos do mar e pratos executivos na região",
+        ],
+        "mercados": [
+            "Supermercados e padarias a poucos quarteirões da praia",
+        ],
+        "postos": [
+            "Postos na Rod. Anchieta / Imigrantes e avenidas de acesso em Santos",
+        ],
+        "roteiro": [
+            "07h30 • Saída de SP pela Imigrantes",
+            "09h00 • Caminhada pela orla e praia no Gonzaga",
+            "12h30 • Almoço na região",
+            "15h00 • Passeio pelos jardins ou centro",
+            "17h00 • Retorno para São Paulo",
+        ],
+    },
+    {
+        "nome": "Praia do Guaiúba",
+        "regiao": "Litoral Sul • Guarujá",
+        "vibe": "Praia & Mar",
+        "distancia_km": 95,
+        "tempo_horas": 1.6,
+        "pedagio_ida_volta": 73.60,
+        "estacionamento": 35.00,
+        "alimentacao_pessoa": 75.00,
+        "extra_pessoa": 25.00,
+        "rodovia": "Imigrantes + Piaçaguera",
+        "lat": -24.0161,
+        "lon": -46.2917,
+        "maps_query": "Praia+do+Guaiuba+Guaruja",
+        "alerta": "Pedágio alto na Imigrantes, mas acesso rápido sem cruzar a ilha.",
+        "dica_ouro": "Enseada fechada com poucas ondas; evite chegar após 9h30 em dias de sol.",
+        "plano_b": "Aquário Acqua Mundo ou restaurantes cobertos na Enseada.",
+        "restaurantes": [
+            "Quiosques da orla do Guaiúba (porções e peixe frito)",
+            "Restaurante Tahiti (próximo ao acesso da praia)",
+            "Avelino's (clássico de frutos do mar na região)",
+        ],
+        "mercados": [
+            "Mercadinho do Bairro no acesso ao Guaiúba",
+            "Supermercado Pão de Açúcar / Extra no centro do Guarujá (10 min)",
+        ],
+        "postos": [
+            "Posto Ipiranga na Av. Santos Dumont (antes do acesso ao bairro)",
+            "Postos na Rod. Cônego Domênico Rangoni",
+        ],
+        "roteiro": [
+            "07h00 • Saída de SP pela Imigrantes",
+            "08h35 • Chegada no Guaiúba",
+            "12h30 • Almoço nos quiosques da orla",
+            "15h30 • Caminhada até o mirante",
+            "16h30 • Retorno antes do fluxo da serra",
+        ],
+    },
+    {
+        "nome": "Praia de Pernambuco",
+        "regiao": "Litoral Sul • Guarujá",
+        "vibe": "Praia & Mar",
+        "distancia_km": 102,
+        "tempo_horas": 1.8,
+        "pedagio_ida_volta": 73.60,
+        "estacionamento": 40.00,
+        "alimentacao_pessoa": 85.00,
+        "extra_pessoa": 30.00,
+        "rodovia": "Imigrantes + Piaçaguera + SP-061",
+        "lat": -23.9708,
+        "lon": -46.1978,
+        "maps_query": "Praia+de+Pernambuco+Guaruja",
+        "alerta": "Vagas na rua disputadas na alta temporada; estacionamentos pagos são práticos.",
+        "dica_ouro": "Na maré baixa forma conexão com a Praia do Mar Casado ao lado.",
+        "plano_b": "Restaurantes no entorno ou centrinho do Guarujá.",
+        "restaurantes": [
+            "Quiosques e restaurantes próximos à orla de Pernambuco",
+            "Opções de peixes, petiscos e pratos à la carte",
+        ],
+        "mercados": [
+            "Mercadinhos locais no acesso ao bairro",
+        ],
+        "postos": [
+            "Postos na Rod. Cônego Domênico Rangoni e acesso ao Guarujá",
+        ],
+        "roteiro": [
+            "07h00 • Saída de SP",
+            "08h50 • Chegada em Pernambuco",
+            "12h30 • Almoço na região",
+            "15h00 • Descanso à beira-mar",
+            "16h30 • Retorno antes do pico",
+        ],
+    },
+    {
+        "nome": "Riviera de São Lourenço",
+        "regiao": "Litoral • Bertioga",
+        "vibe": "Praia & Mar",
+        "distancia_km": 115,
+        "tempo_horas": 1.9,
+        "pedagio_ida_volta": 56.00,
+        "estacionamento": 45.00,
+        "alimentacao_pessoa": 105.00,
+        "extra_pessoa": 35.00,
+        "rodovia": "Ayrton Senna + Mogi-Bertioga (SP-098)",
+        "lat": -23.7864,
+        "lon": -46.0042,
+        "maps_query": "Riviera+de+Sao+Lourenco+Bertioga",
+        "alerta": "Atenção à neblina e curvas na serra da Mogi-Bertioga.",
+        "dica_ouro": "Faixa de areia ampla, organizada e fácil de parar perto dos módulos.",
+        "plano_b": "Shopping da Riviera e restaurantes cobertos no complexo.",
+        "restaurantes": [
+            "Restaurantes dos módulos e do shopping da Riviera",
+            "Quiosques organizados na praia",
+        ],
+        "mercados": [
+            "Supermercados e empórios dentro da Riviera",
+        ],
+        "postos": [
+            "Postos na Rod. Mogi-Bertioga e arredores de Bertioga",
+        ],
+        "roteiro": [
+            "07h00 • Saída de SP pela Ayrton Senna / Mogi-Bertioga",
+            "09h00 • Praia na Riviera",
+            "13h00 • Almoço na região",
+            "15h30 • Caminhada na orla",
+            "16h45 • Retorno para São Paulo",
+        ],
+    },
+    {
+        "nome": "Praia de Paúba",
+        "regiao": "Litoral Norte • São Sebastião",
+        "vibe": "Praia & Mar",
+        "distancia_km": 175,
+        "tempo_horas": 2.6,
+        "pedagio_ida_volta": 34.40,
+        "estacionamento": 40.00,
+        "alimentacao_pessoa": 85.00,
+        "extra_pessoa": 30.00,
+        "rodovia": "Ayrton Senna + Tamoios + Rio-Santos",
+        "lat": -23.7964,
+        "lon": -45.5542,
+        "maps_query": "Praia+de+Pauba+Sao+Sebastiao",
+        "alerta": "Trecho de serra e pista simples na Rio-Santos; saia antes das 6h30.",
+        "dica_ouro": "Vagas na rua acabam cedo; estacione perto do canto esquerdo e caminhe até Maresias pela trilha rápida.",
+        "plano_b": "Almoço caiçara coberto no centrinho de Maresias (5 min).",
+        "restaurantes": [
+            "Restaurante Terral (PF caiçara e peixe fresco)",
+            "Bar do Meio / quiosques locais na areia",
+            "Badauê Maresias (5 min de carro, opção mais sofisticada)",
+        ],
+        "mercados": [
+            "Mercadinho Paúba (básico para água, gelo e snacks na entrada)",
+            "Supermercado Krill em Maresias (3 km, estrutura completa)",
+        ],
+        "postos": [
+            "Postos na Rod. Tamoios (antes da descida da serra)",
+            "Posto BR na entrada de Maresias (3 km antes de Paúba)",
+        ],
+        "roteiro": [
+            "06h15 • Saída de SP (Tamoios livre)",
+            "08h50 • Chegada em Paúba + café local",
+            "09h30 • Praia tranquila e mar calmo",
+            "13h00 • Almoço PF caiçara pé na areia",
+            "16h00 • Retorno antes do pico da serra",
+        ],
+    },
+    {
+        "nome": "Praia de Maresias",
+        "regiao": "Litoral Norte • São Sebastião",
+        "vibe": "Praia & Mar",
+        "distancia_km": 178,
+        "tempo_horas": 2.7,
+        "pedagio_ida_volta": 34.40,
+        "estacionamento": 45.00,
+        "alimentacao_pessoa": 95.00,
+        "extra_pessoa": 35.00,
+        "rodovia": "Ayrton Senna + Tamoios + Rio-Santos",
+        "lat": -23.7917,
+        "lon": -45.5653,
+        "maps_query": "Praia+de+Maresias+Sao+Sebastiao",
+        "alerta": "Trânsito mais movimentado na orla e entrada do bairro em dias de sol.",
+        "dica_ouro": "Ótima infraestrutura de praia, quiosques e restaurantes ao alcance de poucos passos.",
+        "plano_b": "Restaurantes e cafés na entrada de Maresias ou na Rio-Santos.",
+        "restaurantes": [
+            "Quiosques e restaurantes da orla de Maresias",
+            "Opções variadas de frutos do mar, lanches e pratos à la carte",
+        ],
+        "mercados": [
+            "Supermercado Krill e mercados de apoio na região",
+        ],
+        "postos": [
+            "Posto BR na entrada de Maresias e postos na Rod. Tamoios",
+        ],
+        "roteiro": [
+            "06h15 • Saída de SP",
+            "09h00 • Chegada em Maresias",
+            "13h00 • Almoço na praia ou centrinho",
+            "15h30 • Pausa para café",
+            "16h15 • Retorno antes do congestionamento",
+        ],
+    },
+    {
+        "nome": "Praia de Boiçucanga",
+        "regiao": "Litoral Norte • São Sebastião",
+        "vibe": "Praia & Mar",
+        "distancia_km": 182,
+        "tempo_horas": 2.8,
+        "pedagio_ida_volta": 34.40,
+        "estacionamento": 35.00,
+        "alimentacao_pessoa": 85.00,
+        "extra_pessoa": 30.00,
+        "rodovia": "Ayrton Senna + Tamoios + Rio-Santos",
+        "lat": -23.7819,
+        "lon": -45.6225,
+        "maps_query": "Praia+de+Boicucanga+Sao+Sebastiao",
+        "alerta": "Atenção à movimentação de veículos na Rio-Santos na altura do bairro.",
+        "dica_ouro": "Bom comércio local e acesso rápido tanto para areia quanto para trilhas próximas.",
+        "plano_b": "Comércio e restaurantes na região de Boiçucanga.",
+        "restaurantes": [
+            "Restaurantes e quiosques em Boiçucanga",
+            "Lanchonetes e pizzarias no entorno",
+        ],
+        "mercados": [
+            "Mercados e padarias em Boiçucanga",
+        ],
+        "postos": [
+            "Postos na região de Boiçucanga e Rod. Tamoios",
+        ],
+        "roteiro": [
+            "06h15 • Saída de SP",
+            "09h05 • Chegada em Boiçucanga",
+            "13h00 • Almoço local",
+            "15h30 • Caminhada na praia",
+            "16h15 • Retorno para SP",
+        ],
+    },
+    {
+        "nome": "Praia de Camburi",
+        "regiao": "Litoral Norte • São Sebastião",
+        "vibe": "Praia & Mar",
+        "distancia_km": 188,
+        "tempo_horas": 2.9,
+        "pedagio_ida_volta": 34.40,
+        "estacionamento": 35.00,
+        "alimentacao_pessoa": 90.00,
+        "extra_pessoa": 35.00,
+        "rodovia": "Ayrton Senna + Tamoios + Rio-Santos",
+        "lat": -23.7636,
+        "lon": -45.6358,
+        "maps_query": "Praia+de+Camburi+Sao+Sebastiao",
+        "alerta": "Trechos de pista simples na Rio-Santos; saia cedo.",
+        "dica_ouro": "Visual bonito entre mata e mar, com boa vibe para passar o dia.",
+        "plano_b": "Cafés e restaurantes na região de Camburi / Boiçucanga.",
+        "restaurantes": [
+            "Restaurantes e quiosques em Camburi",
+            "Opções gastronômicas na rodovia e orla",
+        ],
+        "mercados": [
+            "Mercadinhos locais no acesso a Camburi",
+        ],
+        "postos": [
+            "Postos nas proximidades de Boiçucanga e Tamoios",
+        ],
+        "roteiro": [
+            "06h00 • Saída de SP",
+            "09h00 • Chegada em Camburi",
+            "13h00 • Almoço na região",
+            "15h30 • Descanso na praia",
+            "16h00 • Retorno antes do pico",
+        ],
+    },
+    {
+        "nome": "Praia de Juquehy",
+        "regiao": "Litoral Norte • São Sebastião",
+        "vibe": "Praia & Mar",
+        "distancia_km": 170,
+        "tempo_horas": 2.6,
+        "pedagio_ida_volta": 34.40,
+        "estacionamento": 35.00,
+        "alimentacao_pessoa": 90.00,
+        "extra_pessoa": 30.00,
+        "rodovia": "Ayrton Senna + Tamoios + Rio-Santos",
+        "lat": -23.7678,
+        "lon": -45.7442,
+        "maps_query": "Praia+de+Juquehy+Sao+Sebastiao",
+        "alerta": "Curvas e pista simples na Rio-Santos; mantenha atenção na volta.",
+        "dica_ouro": "Praia extensa com boa estrutura e fácil acesso a serviços no entorno.",
+        "plano_b": "Comércio e restaurantes locais em Juquehy.",
+        "restaurantes": [
+            "Restaurantes e quiosques em Juquehy",
+            "Opções de pratos caseiros, peixes e lanches",
+        ],
+        "mercados": [
+            "Mercados e conveniências em Juquehy",
+        ],
+        "postos": [
+            "Postos ao longo do trajeto até a costa sul de São Sebastião",
+        ],
+        "roteiro": [
+            "06h15 • Saída de SP",
+            "08h50 • Chegada em Juquehy",
+            "13h00 • Almoço na região",
+            "15h30 • Caminhada à beira-mar",
+            "16h15 • Retorno para SP",
+        ],
+    },
+    {
+        "nome": "Santo Antônio do Pinhal",
+        "regiao": "Serra da Mantiqueira",
+        "vibe": "Serra & Frio",
+        "distancia_km": 170,
+        "tempo_horas": 2.5,
+        "pedagio_ida_volta": 38.00,
+        "estacionamento": 20.00,
+        "alimentacao_pessoa": 110.00,
+        "extra_pessoa": 35.00,
+        "rodovia": "Ayrton Senna + Carvalho Pinto + SP-046",
+        "lat": -22.8256,
+        "lon": -45.6625,
+        "maps_query": "Santo+Antonio+do+Pinhal+SP",
+        "alerta": "Subida de serra sinuosa no trecho final; atenção à neblina à tarde.",
+        "dica_ouro": "Mais vazia e barata que Campos do Jordão a poucos km de distância.",
+        "plano_b": "Roteiro de trutas, fondues e cervejarias cobertas.",
+        "restaurantes": [
+            "Restaurante Arco-Íris (especializado em trutas com vista)",
+            "Donna Pinha (gastronomia da serra no centrinho)",
+            "Bistrô Seu Benedito (aconchegante e bem avaliado)",
+        ],
+        "mercados": [
+            "Supermercado Pinhalense (no centro, bom para vinhos e queijos)",
+            "Empórios locais na Av. Ministro Nelson Hungria",
+        ],
+        "postos": [
+            "Posto Shell no trevo de acesso ao centro de Santo Antônio",
+            "Postos na Carvalho Pinto antes de pegar a SP-046",
+        ],
+        "roteiro": [
+            "07h30 • Saída de SP pela Ayrton Senna",
+            "10h00 • Vista panorâmica no Pico Agudo",
+            "12h30 • Almoço de truta na cidade",
+            "14h30 • Jardim dos Pinhais Ecco Parque",
+            "17h00 • Café colonial e retorno",
+        ],
+    },
+    {
+        "nome": "São Roque (Roteiro do Vinho)",
+        "regiao": "Interior • 68 km de SP",
+        "vibe": "Gastronomia",
+        "distancia_km": 68,
+        "tempo_horas": 1.2,
+        "pedagio_ida_volta": 24.80,
+        "estacionamento": 15.00,
+        "alimentacao_pessoa": 120.00,
+        "extra_pessoa": 40.00,
+        "rodovia": "Castello Branco ou Raposo Tavares",
+        "lat": -23.5683,
+        "lon": -47.1206,
+        "maps_query": "Estrada+do+Vinho+Sao+Roque",
+        "alerta": "Trânsito lento na Estrada do Vinho entre 12h e 15h.",
+        "dica_ouro": "Deguste nas vinícolas menores de manhã e almoce após as 14h.",
+        "plano_b": "100% aproveitável com chuva (vinícolas e restaurantes).",
+        "restaurantes": [
+            "Quinta do Olivardo (culinária portuguesa e bolinho de bacalhau)",
+            "Vila Don Patto (complexo com restaurante português e italiano)",
+            "Cantina Tia Lina (massas artesanais e alcachofra)",
+        ],
+        "mercados": [
+            "Lojas de fábrica e empórios ao longo da Estrada do Vinho",
+            "Supermercado São Roque (no centro, 5 min da entrada do roteiro)",
+        ],
+        "postos": [
+            "Posto Graal na Rod. Castello Branco (km 56)",
+            "Posto Ipiranga na Av. Bandeirantes (acesso à Estrada do Vinho)",
+        ],
+        "roteiro": [
+            "08h30 • Saída de SP pela Castello",
+            "09h45 • Degustação na primeira vinícola",
+            "12h00 • Passeio na Fazenda Angolana",
+            "14h00 • Almoço na Estrada do Vinho",
+            "16h30 • Compras e volta para SP",
+        ],
+    },
+    {
+        "nome": "Holambra",
+        "regiao": "Interior • 130 km de SP",
+        "vibe": "Gastronomia",
+        "distancia_km": 130,
+        "tempo_horas": 2.0,
+        "pedagio_ida_volta": 42.00,
+        "estacionamento": 15.00,
+        "alimentacao_pessoa": 95.00,
+        "extra_pessoa": 30.00,
+        "rodovia": "Bandeirantes + SP-340",
+        "lat": -22.6322,
+        "lon": -47.0564,
+        "maps_query": "Holambra+SP",
+        "alerta": "Movimento alto nos fins de semana em campos de flores e restaurantes.",
+        "dica_ouro": "Chegue de manhã para fotos e almoce fora do horário de pico.",
+        "plano_b": "Confeitarias holandesas, restaurantes e lojas cobertas no centro.",
+        "restaurantes": [
+            "Restaurante Casa Bela (culinária holandesa e pratos variados)",
+            "Zoet en Zout (café e gastronomia típica)",
+            "Restaurantes na Rua Dória Vasconcelos",
+        ],
+        "mercados": [
+            "Empórios e lojas de flores/plantas na cidade",
+            "Mercados no centro de Holambra",
+        ],
+        "postos": [
+            "Postos na Rod. dos Bandeirantes",
+            "Postos no acesso pela SP-340 / SP-107",
+        ],
+        "roteiro": [
+            "07h30 • Saída de SP pela Bandeirantes",
+            "09h30 • Chegada e visita aos campos de flores",
+            "12h30 • Almoço típico em Holambra",
+            "14h30 • Passeio no Deck do Amor e compras",
+            "16h30 • Retorno para São Paulo",
+        ],
+    },
+    {
+        "nome": "Paranapiacaba",
+        "regiao": "ABC • Serra do Mar",
+        "vibe": "Trilha & Cultura",
+        "distancia_km": 60,
+        "tempo_horas": 1.2,
+        "pedagio_ida_volta": 0.00,
+        "estacionamento": 25.00,
+        "alimentacao_pessoa": 65.00,
+        "extra_pessoa": 40.00,
+        "rodovia": "Anchieta + Índio Tibiriçá",
+        "lat": -23.7775,
+        "lon": -46.3008,
+        "maps_query": "Paranapiacaba+Santo+Andre",
+        "alerta": "Neblina densa após 14h; leve corta-vento mesmo no verão.",
+        "dica_ouro": "Zero pedágio! Trilhas na mata exigem monitor local na entrada.",
+        "plano_b": "Museu Castelo, Clube Lyra-Serrano e cafés históricos.",
+        "restaurantes": [
+            "Bar da Zilda (comida caseira tradicional na parte baixa)",
+            "Estação Cavina (ambiente histórico e pratos típicos)",
+            "Cafés com doces de cambuci na rua principal",
+        ],
+        "mercados": [
+            "Mercearias pequenas na vila (leve dinheiro/Pix, sinal oscila)",
+            "Mercados maiores apenas em Rio Grande da Serra (15 min antes)",
+        ],
+        "postos": [
+            "Não há posto dentro da vila — abasteça na Rod. Índio Tibiriçá ou em Rio Grande da Serra"
+        ],
+        "roteiro": [
+            "08h00 • Saída de SP",
+            "09h15 • Café da manhã na vila inglesa",
+            "10h00 • Trilha guiada ou tour ferroviário",
+            "13h00 • Almoço caseiro na vila",
+            "15h30 • Fotos na passarela e retorno",
+        ],
+    },
+    {
+        "nome": "Embu das Artes",
+        "regiao": "Região Metropolitana • Oeste",
+        "vibe": "Trilha & Cultura",
+        "distancia_km": 32,
+        "tempo_horas": 0.8,
+        "pedagio_ida_volta": 0.00,
+        "estacionamento": 20.00,
+        "alimentacao_pessoa": 75.00,
+        "extra_pessoa": 25.00,
+        "rodovia": "Régis Bittencourt (BR-116)",
+        "lat": -23.6489,
+        "lon": -46.8522,
+        "maps_query": "Embu+das+Artes+SP",
+        "alerta": "Trânsito intenso na Régis Bittencourt nos fins de semana.",
+        "dica_ouro": "Ideal para meio período ou bate-volta curto sem pedágio.",
+        "plano_b": "Feira de artes, galerias e restaurantes no centro histórico.",
+        "restaurantes": [
+            "Restaurantes no Largo dos Jesuítas e ruas ao redor",
+            "Cafés e docerias no centro",
+        ],
+        "mercados": [
+            "Mercados e conveniências ao longo da via de acesso",
+        ],
+        "postos": [
+            "Postos na Rod. Régis Bittencourt",
+        ],
+        "roteiro": [
+            "09h00 • Saída de SP",
+            "09h50 • Chegada ao centro histórico",
+            "10h30 • Passeio pelas feiras, ateliês e museus",
+            "12h30 • Almoço na cidade",
+            "15h30 • Retorno para São Paulo",
+        ],
+    },
+]
+
+
+def voltar_inicio():
+    st.session_state.destino_ativo = None
+    st.session_state.mostrar_escolha_rota = False
+
+
+def calcular_custos(d, pessoas):
+    km_total = d["distancia_km"] * 2
+    combustivel = km_total * CUSTO_KM_FLEX
+    fixo_carro = combustivel + d["pedagio_ida_volta"] + d["estacionamento"]
+    variavel_total = (d["alimentacao_pessoa"] + d["extra_pessoa"]) * pessoas
+    total_geral = fixo_carro + variavel_total
+    por_pessoa = total_geral / pessoas
+    return {
+        "km_total": km_total,
+        "combustivel": combustivel,
+        "total_geral": total_geral,
+        "por_pessoa": por_pessoa,
+    }
+
+
+def render_kpi_row(tempo_txt, pessoa_txt, grupo_txt):
+    kpi_html = (
+        "<div class='kpi-row'>"
+        "<div class='kpi-box'><div class='kpi-label'>⏱️ Estrada</div>"
+        f"<div class='kpi-value'>{tempo_txt}</div></div>"
+        "<div class='kpi-box'><div class='kpi-label'>💸 Por pessoa</div>"
+        f"<div class='kpi-value'>{pessoa_txt}</div></div>"
+        "<div class='kpi-box'><div class='kpi-label'>👥 Grupo</div>"
+        f"<div class='kpi-value'>{grupo_txt}</div></div>"
+        "</div>"
+    )
+    st.markdown(kpi_html, unsafe_allow_html=True)
+
+
+def obter_urls_rota(destino):
+    tem_gps = (
+        st.session_state.user_lat is not None
+        and st.session_state.user_lon is not None
+    )
+
+    dest_coords = f"{destino['lat']},{destino['lon']}"
+
+    if tem_gps:
+        orig_lat = st.session_state.user_lat
+        orig_lon = st.session_state.user_lon
+        origem_desc = "Sua localização atual (GPS)"
+        gmaps_url = (
+            "https://www.google.com/maps/dir/?api=1"
+            f"&origin={orig_lat},{orig_lon}"
+            f"&destination={dest_coords}"
+            "&travelmode=driving"
+        )
+        waze_url = (
+            f"https://waze.com/ul?ll={destino['lat']},{destino['lon']}"
+            f"&from={orig_lat},{orig_lon}&navigate=yes"
+        )
+    else:
+        origem_desc = "Seu local atual (via Google Maps / Waze)"
+        gmaps_url = (
+            "https://www.google.com/maps/dir/?api=1"
+            f"&destination={dest_coords}"
+            "&travelmode=driving"
+        )
+        waze_url = (
+            f"https://waze.com/ul?ll={destino['lat']},{destino['lon']}&navigate=yes"
+        )
+
+    return gmaps_url, waze_url, origem_desc
+
+
+def render_mapa_rota_interativo(destino):
+    tem_gps = (
+        st.session_state.user_lat is not None
+        and st.session_state.user_lon is not None
+    )
+    orig_lat = st.session_state.user_lat if tem_gps else ORIGEM_SP_LAT
+    orig_lon = st.session_state.user_lon if tem_gps else ORIGEM_SP_LON
+    orig_nome = ("Você (GPS)" if tem_gps else "São Paulo (SP)").replace('"', "")
+    dest_nome = destino["nome"].replace('"', "")
+    dest_lat = destino["lat"]
+    dest_lon = destino["lon"]
+
+    html_map = "\n".join([
+        "<!DOCTYPE html>",
+        "<html>",
+        "<head>",
+        "<meta name='viewport' content='width=device-width, initial-scale=1.0'>",
+        "<link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'/>",
+        "<script src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'></script>",
+        "<style>",
+        "html, body, #map { height: 100%; width: 100%; margin: 0; padding: 0; border-radius: 12px; font-family: 'Plus Jakarta Sans', sans-serif; }",
+        ".gps-btn { position: absolute; top: 10px; right: 10px; z-index: 999; background: #FFFFFF; color: #002F6C; border: 1px solid rgba(0,47,108,0.2); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }",
+        "</style>",
+        "</head>",
+        "<body>",
+        "<button class='gps-btn' onclick='usarMeuLocal()'>📍 Meu local</button>",
+        "<div id='map'></div>",
+        "<script>",
+        f"const origLat = {orig_lat};",
+        f"const origLon = {orig_lon};",
+        f"const destLat = {dest_lat};",
+        f"const destLon = {dest_lon};",
+        f'const origNome = "{orig_nome}";',
+        f'const destNome = "{dest_nome}";',
+        "const map = L.map('map');",
+        "L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(map);",
+        "L.circleMarker([origLat, origLon], { radius: 7, color: '#002F6C', fillColor: '#1BBDF3', fillOpacity: 1, weight: 2.5 }).addTo(map).bindPopup('<b>Origem:</b> ' + origNome);",
+        "L.circleMarker([destLat, destLon], { radius: 8, color: '#002F6C', fillColor: '#F59E0B', fillOpacity: 1, weight: 2.5 }).addTo(map).bindPopup('<b>Destino:</b> ' + destNome);",
+        "const linha = L.polyline([[origLat, origLon], [destLat, destLon]], { color: '#002F6C', weight: 3.5, dashArray: '8, 8' }).addTo(map);",
+        "map.fitBounds(linha.getBounds(), { padding: [28, 28] });",
+        "function usarMeuLocal() {",
+        "  if (!navigator.geolocation) { alert('Seu navegador não suporta geolocalização.'); return; }",
+        "  navigator.geolocation.getCurrentPosition(",
+        "    (pos) => {",
+        "      const lat = pos.coords.latitude.toFixed(6);",
+        "      const lon = pos.coords.longitude.toFixed(6);",
+        "      const url = new URL(window.parent.location.href);",
+        "      url.searchParams.set('qlat', lat);",
+        "      url.searchParams.set('qlon', lon);",
+        "      window.parent.location.href = url.toString();",
+        "    },",
+        "    () => { alert('Não foi possível acessar sua localização. Mantendo São Paulo (SP) como referência.'); }",
+        "  );",
+        "}",
+        "</script>",
+        "</body>",
+        "</html>",
+    ])
+    components.html(html_map, height=260)
